@@ -14,7 +14,7 @@ export const STEPS = [
   { key: 'metal', label: 'Metal + CMP (×10–15 layers)', layer: 'metal', days: 12, value: 9000, tools: [{ name: '39xx / 29xx', href: '../bbp/', what: 'shorts and opens in metal' }, { name: 'CIRCL', href: '../circl/', what: 'edge and backside, every layer' }] },
   { key: 'bond', label: 'Wafer bonding / thinning', layer: 'bond', days: 2, value: 11000, tools: [{ name: 'irArcher / PWG5', href: '../bonding/', what: 'bond overlay and wafer shape' }] },
   { key: 'rdl', label: 'RDL, pillars, bumps', layer: 'rdl', days: 3, value: 13000, tools: [{ name: 'Kronos', href: '../kronos/', what: 'RDL shorts, pillars, post-dicing' }] },
-  { key: 'dice', label: 'Dicing + packaging', layer: 'package', days: 4, value: 16000, tools: [{ name: 'Kronos', href: '../kronos/', what: 'diced wafers on tape frames' }] },
+  { key: 'dice', label: 'Dicing + packaging', layer: 'package', days: 4, value: 16000, tools: [{ name: 'Kronos', href: '../kronos/', what: 'diced wafers on tape frames' }, { name: 'ICOS F260', href: '../f260/', what: 'sorts each die, six sides, SWIR for sidewall cracks' }] },
   { key: 'final', label: 'Final inspection', layer: 'package', days: 1, value: 17000, tools: [{ name: 'ICOS T3/T7', href: '../icos/', what: 'balls in 3D, every face in 2D' }] },
 ];
 

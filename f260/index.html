@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Die sorting with short-wave IR (ICOS F260) · KLA inspection explainers</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%276%27 y=%276%27 width=%2720%27 height=%2720%27 rx=%272%27 fill=%27none%27 stroke=%27%235fd3ff%27 stroke-width=%273%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2712%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <header class="story-title">
+      <div class="top"><a class="hub-link" href="../">← All</a><span id="chapter" class="chapter"></span></div>
+      <h1 id="step-title"></h1>
+      <p id="step-sub" class="sub"></p>
+    </header>
+
+    <nav id="tracker" class="tracker">
+      <ol></ol>
+      <div class="nav"><button class="back">← Back</button><button class="next">Next →</button></div>
+    </nav>
+
+    <aside class="readout">
+      <section data-step="0">
+        <h2>Time per die at each station</h2>
+        <canvas id="stations"></canvas>
+        <dl>
+          <dt>Units per hour</dt><dd id="r-uph"></dd>
+          <dt>Sets the pace</dt><dd id="r-lim"></dd>
+          <dt>Dies from one 300 mm wafer</dt><dd id="r-dpw"></dd>
+          <dt>Time per wafer</dt><dd id="r-tpw"></dd>
+        </dl>
+      </section>
+      <section data-step="1">
+        <h2>Light through the die</h2>
+        <canvas id="spectrum"></canvas>
+        <h2 style="margin-top:10px">Sidewall camera image</h2>
+        <canvas id="sidewall"></canvas>
+        <dl>
+          <dt>Absorption length in Si</dt><dd id="r-depth"></dd>
+          <dt>Light through the path</dt><dd id="r-T"></dd>
+          <dt>Sensor QE</dt><dd id="r-qe"></dd>
+          <dt>Crack SNR</dt><dd id="r-snr"></dd>
+        </dl>
+      </section>
+      <section data-step="2">
+        <h2>Six sides of one die</h2>
+        <canvas id="net"></canvas>
+        <canvas id="rows"></canvas>
+        <dl>
+          <dt>Defective dies caught</dt><dd id="r-caught"></dd>
+          <dt>IR path usable (step 2)</dt><dd id="r-ir"></dd>
+        </dl>
+      </section>
+      <section data-step="3">
+        <h2>Good or reject?</h2>
+        <canvas id="sort"></canvas>
+        <dl>
+          <dt>Overkill (good lost)</dt><dd id="r-over"></dd>
+          <dt>Underkill (bad shipped)</dt><dd id="r-under"></dd>
+          <dt>Cost / million dies</dt><dd id="r-cost"></dd>
+          <dt>Cheapest cut</dt><dd id="r-best"></dd>
+        </dl>
+      </section>
+      <section>
+        <p class="fine">KLA states: the ICOS™ F260 sorts and inspects diced wafer-level packages and bare die at up to 40,000 units per hour, die from 0.5 × 0.5 to 10 × 10 mm (12 × 12 optional); a short-wave IR module finds hairline (sub-micron) sidewall cracks because silicon is transparent to SWIR while NIR is largely absorbed; an optional laser groove crack module; visible-light cameras for top and bottom, a six-sided view; wafer-to-tape and tape-to-tape workflows; near-zero overkill and underkill. Silicon absorption is from published 300 K data (Green 2008). Station times, field of view, sensor curves, photon budget, crack contrast, defect mix, catch rates, die and escape costs are <em class="assumed">[assumed]</em>.</p>
+      </section>
+    </aside>
+
+    <p id="prompt" class="prompt"></p>
+
+    <footer class="controls">
+      <div class="ctl" data-step="0">
+        <span class="name">Workflow</span>
+        <div class="seg" data-seg="flow"><button data-v="w2t">Wafer → tape</button><button data-v="t2t">Tape → tape</button><button data-v="w2tray">Wafer → tray</button></div>
+      </div>
+      <label class="ctl" data-step="0">
+        <span class="name">Die size <em id="v-die"></em></span>
+        <input id="die" type="range" min="0.5" max="12" step="0.1" />
+      </label>
+      <label class="ctl" data-step="1">
+        <span class="name">Wavelength <em id="v-lnm"></em></span>
+        <input id="lnm" type="range" min="600" max="1700" step="5" />
+      </label>
+      <div class="ctl" data-step="1">
+        <span class="name">Camera</span>
+        <div class="seg" data-seg="sensor"><button data-v="si">Silicon</button><button data-v="ingaas">InGaAs (SWIR)</button></div>
+      </div>
+      <label class="ctl" data-step="1">
+        <span class="name">Silicon in the light path <em id="v-path"></em></span>
+        <input id="path" type="range" min="0" max="1000" step="1" />
+      </label>
+      <div class="ctl" data-step="1">
+        <span class="name">Substrate doping</span>
+        <div class="seg" data-seg="dop"><button data-v="1e15">Light</button><button data-v="1e19">Heavy</button></div>
+      </div>
+      <div class="ctl" data-step="0 2">
+        <span class="name">Modules</span>
+        <div class="seg multi" id="mods"><button data-v="top">Top</button><button data-v="bot">Bottom</button><button data-v="swir">SWIR sides</button><button data-v="lgc">Laser groove</button></div>
+      </div>
+      <label class="ctl" data-step="3">
+        <span class="name">Reject cut <em id="v-cut"></em></span>
+        <input id="cut" type="range" min="-1" max="7" step="0.05" />
+        <button id="auto" class="mini">Set cheapest</button>
+      </label>
+      <label class="ctl" data-step="3">
+        <span class="name">Value of a good die <em id="v-usd"></em></span>
+        <input id="usd" type="range" min="0" max="1000" step="1" />
+      </label>
+      <label class="ctl" data-step="3">
+        <span class="name">Cost of a shipped bad die <em id="v-esc"></em></span>
+        <input id="esc" type="range" min="0" max="1000" step="1" />
+        <span class="hint">field return, recall, lost customer</span>
+      </label>
+    </footer>
+
+    <script type="module" src="/src/f260/main.js"></script>
+    <script type="module" src="/src/shared/kla-media.js"></script>
+  </body>
+</html>
