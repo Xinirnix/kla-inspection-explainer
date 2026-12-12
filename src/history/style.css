@@ -1,0 +1,24 @@
+@import '../game/style.css';
+.hs { max-width: 1180px; margin: 0 auto; padding: 28px 24px 40px; }
+.hs .top { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+.hs h1 { margin: 0 0 10px; font-size: clamp(22px, 3vw, 32px); font-weight: 600; line-height: 1.2; }
+.hs .lede { margin: 0 0 16px; max-width: 880px; color: #c3c9d3; line-height: 1.55; font-size: 15px; }
+.hs .grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.hs .panel canvas { width: 100%; display: block; cursor: pointer; }
+.hs .segs { display: flex; flex-wrap: wrap; gap: 10px; }
+.hs .segs .seg { flex: 1 1 auto; }
+.hs .ranges { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+#yearbox { font-size: 13.5px; line-height: 1.5; color: #d6dbe2; min-height: 40px; }
+.timeline { margin-top: 22px; }
+.timeline h2 { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 10px; }
+#events { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ev { display: grid; grid-template-columns: 64px 1fr; gap: 12px; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.ev.big { border-color: rgba(255,179,92,0.45); }
+.ev .yr { font: 600 16px var(--mono); color: var(--hot); }
+.ev p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: #c3c9d3; }
+.ev .src { font: 11px var(--mono); color: var(--muted); }
+.ev a { color: var(--cool); }
+.ev .tag { font: 10px var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; margin-left: 6px; }
+.ev.acq .yr { color: var(--cool); }
+.hs .fine a { color: var(--cool); }
+@media (max-width: 900px) { .hs .grid { grid-template-columns: 1fr; } .ev { grid-template-columns: 48px 1fr; } }

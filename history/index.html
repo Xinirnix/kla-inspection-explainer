@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KLA history: from two 1970s start-ups to process control leader · KLA inspection explainers</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%276%27 y=%276%27 width=%2720%27 height=%2720%27 rx=%272%27 fill=%27none%27 stroke=%27%235fd3ff%27 stroke-width=%273%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2712%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <main class="hs">
+      <header>
+        <div class="top"><a class="hub-link" href="../">← All</a><span class="chapter">KLA history</span></div>
+        <h1>Fifty years of KLA: start-ups, a merger, dozens of acquisitions</h1>
+        <p class="lede">KLA Instruments (1975) began by inspecting photomasks. Tencor Instruments (1976) began by measuring films. They merged in 1997 into KLA-Tencor, bought dozens of smaller companies, survived a takeover by Lam Research that regulators would not clear, made its largest purchase in Orbotech and renamed itself KLA in 2019. Below: the money, then the timeline. Every figure links to its source.</p>
+      </header>
+      <section class="grid">
+        <div class="panel">
+          <h2>Annual results, fiscal years 2009–2026</h2>
+          <div class="segs">
+            <div class="seg" data-seg="series"><button data-v="rev">Revenue</button><button data-v="ni">Net income</button><button data-v="rd">R&amp;D</button><button data-v="margin">Net margin</button><button data-v="rdshare">R&amp;D share</button></div>
+            <div class="seg" data-seg="scale"><button data-v="lin">Linear</button><button data-v="log">Log</button></div>
+          </div>
+          <canvas id="chart"></canvas>
+          <p id="yearbox"></p>
+          <div class="ranges">
+            <label class="ctl"><span class="name">From <em id="v-from"></em></span><input id="from" type="range" step="1" /></label>
+            <label class="ctl"><span class="name">To <em id="v-to"></em></span><input id="to" type="range" step="1" /></label>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Growth over <span id="r-range"></span></h2>
+          <dl class="res">
+            <dt>Revenue</dt><dd id="r-rev"></dd>
+            <dt>Multiple</dt><dd id="r-x"></dd>
+            <dt>Compound growth</dt><dd id="r-cagr" class="good"></dd>
+            <dt>R&amp;D spent in total</dt><dd id="r-rd"></dd>
+            <dt>Net income in total</dt><dd id="r-ni"></dd>
+            <dt>Average net margin</dt><dd id="r-m"></dd>
+            <dt>Years revenue fell</dt><dd id="r-down"></dd>
+          </dl>
+          <h2>Revenue by segment, FY2026</h2>
+          <canvas id="seg"></canvas>
+          <p class="fine">Figures are from KLA’s annual reports on Form 10-K, as filed with the SEC and tagged in its <a id="xbrl" target="_blank" rel="noopener">XBRL data</a>, in US dollars, rounded to $0.1M. Net income is as reported (GAAP). Segment revenue and employee count are from the <a href="https://www.sec.gov/Archives/edgar/data/319201/000031920126000027/klac-20260630.htm" target="_blank" rel="noopener">FY2026 10-K</a>. Dashed lines on the chart mark the big events below. Nothing here is investment advice.</p>
+        </div>
+      </section>
+      <section class="timeline">
+        <h2>Timeline</h2>
+        <div class="seg" data-seg="kind"><button data-v="all">All</button><button data-v="found">Founding</button><button data-v="merger">Mergers</button><button data-v="acq">Acquisitions</button><button data-v="corp">Company</button></div>
+        <ol id="events"></ol>
+        <p class="fine">Acquisitions are listed as summarised on <a href="https://en.wikipedia.org/wiki/KLA_Corporation" target="_blank" rel="noopener">Wikipedia</a>, which cites the original trade-press reports. Purchase prices are given only where a source states them. The list is not complete for recent years, and small deals are often not announced. Watch KLA’s own 50th-anniversary film with the ▶ button at the top.</p>
+      </section>
+    </main>
+    <script type="module" src="/src/history/main.js"></script>
+    <script type="module" src="/src/shared/kla-media.js"></script>
+  </body>
+</html>
