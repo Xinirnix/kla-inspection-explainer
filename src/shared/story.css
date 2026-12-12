@@ -32,9 +32,10 @@ body::before {
 .tracker .nav { display: flex; gap: 6px; }
 .tracker .nav button { background: var(--panel); }
 .tracker .nav .next { border-color: rgba(95, 211, 255, 0.55); color: #fff; }
+.tracker .nav .data { display: none; }
 
 .prompt {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: 132px; z-index: 3;
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--controls-h, 120px) + 12px); z-index: 3;
   max-width: min(720px, 92vw); padding: 9px 16px; text-align: center;
   font-size: 14.5px; line-height: 1.45; color: #f1f4f8; background: rgba(6, 9, 16, 0.72);
   border: 1px solid var(--line); border-radius: 8px; backdrop-filter: blur(6px);
@@ -86,12 +87,22 @@ input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border: 0; bo
 .assumed { color: var(--muted); font-style: normal; }
 
 @media (max-width: 900px) {
+  body::before { width: 100%; height: 190px; }
   .story-title { left: 14px; right: 14px; top: 10px; }
+  .story-title h1 { font-size: 21px; }
   .story-title .sub { display: none; }
-  .tracker { top: auto; bottom: 236px; right: 50%; transform: translateX(50%); }
+  /* step tracker sits right under the title: numbered steps + back / next, always visible */
+  .tracker { top: 84px; left: 14px; right: 14px; flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; }
   .tracker ol .lbl { display: none; }
-  .readout { display: none; }
-  .prompt { bottom: 196px; font-size: 13px; }
-  .controls { grid-template-columns: 1fr 1fr; gap: 8px 14px; padding: 10px 14px 24px; }
+  .tracker li button { padding: 6px 11px; font-size: 12px; }
+  .tracker .nav button { padding: 6px 10px; white-space: nowrap; }
+  .tracker .nav .data { display: inline-block; }
+  .tracker .nav .data.on { background: rgba(95, 211, 255, 0.14); border-color: rgba(95, 211, 255, 0.5); }
+  /* charts and numbers open as a sheet with the Data button */
+  .readout { display: none; top: 128px; left: 10px; right: 10px; width: auto; max-height: calc(100vh - var(--controls-h, 120px) - 150px); }
+  body.show-data .readout { display: block; }
+  body.show-data .prompt { display: none; }
+  .prompt { font-size: 13px; }
+  .controls { grid-template-columns: 1fr 1fr; gap: 8px 14px; padding: 10px 14px 24px; max-height: 42vh; overflow-y: auto; }
   .ctl .hint { display: none; }
 }

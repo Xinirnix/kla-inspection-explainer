@@ -56,6 +56,11 @@ export function createViewer(container, { fov = 32, bg = 0x070b14 } = {}) {
   let tween = null;
   controls.addEventListener('start', () => { tween = null; });
   function flyTo(pos, target, seconds = 1.8) {
+    // portrait screens see less sideways: back the camera off along its view line
+    if (camera.aspect < 1) {
+      const k = Math.min(2.4, 1 / camera.aspect ** 0.85);
+      pos = pos.map((v, i) => target[i] + (v - target[i]) * k);
+    }
     tween = {
       start: performance.now(), dur: seconds,
       p0: camera.position.clone(), p1: new THREE.Vector3(...pos),
@@ -131,6 +136,16 @@ export function createStory(steps, { flyTo, onChange } = {}) {
   const $ = (id) => document.getElementById(id);
   let i = 0;
   const ol = $('tracker').querySelector('ol');
+  // keep the prompt just above the control bar, whatever its height
+  const bar = document.querySelector('.controls');
+  if (bar) new ResizeObserver(() => document.documentElement.style.setProperty('--controls-h', `${bar.offsetHeight}px`)).observe(bar);
+  // phone layout: a Data button opens the readout panel as a sheet
+  const nav = $('tracker').querySelector('.nav');
+  const dataBtn = document.createElement('button');
+  dataBtn.className = 'data';
+  dataBtn.textContent = 'Data';
+  dataBtn.addEventListener('click', () => { document.body.classList.toggle('show-data'); dataBtn.classList.toggle('on'); });
+  nav.prepend(dataBtn);
   ol.innerHTML = steps.map((s, k) => `<li><button data-k="${k}"><span class="n">${k + 1}</span><span class="lbl">${s.short}</span></button></li>`).join('');
   ol.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) go(+b.dataset.k); });
   $('tracker').querySelector('.next').addEventListener('click', () => go(i + 1));
