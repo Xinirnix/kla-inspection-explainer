@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CD and shape metrology (SpectraShape, Axion) · KLA inspection explainers</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%276%27 y=%276%27 width=%2720%27 height=%2720%27 rx=%272%27 fill=%27none%27 stroke=%27%235fd3ff%27 stroke-width=%273%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2712%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <header class="story-title">
+      <div class="top"><a class="hub-link" href="../">← All</a><span id="chapter" class="chapter"></span></div>
+      <h1 id="step-title"></h1>
+      <p id="step-sub" class="sub"></p>
+    </header>
+
+    <nav id="tracker" class="tracker">
+      <ol></ol>
+      <div class="nav"><button class="back">← Back</button><button class="next">Next →</button></div>
+    </nav>
+
+    <aside class="readout">
+      <section data-step="0">
+        <h2>Cross-section through three holes</h2>
+        <canvas id="prof"></canvas>
+        <dl>
+          <dt>Aspect ratio</dt><dd id="r-ar"></dd>
+          <dt>Widest point (bow)</dt><dd id="r-maxcd"></dd>
+          <dt>Thinnest wall</dt><dd id="r-wall"></dd>
+          <dt>Bottom off its contact</dt><dd id="r-land"></dd>
+        </dl>
+      </section>
+      <section data-step="1">
+        <h2>Reflected spectrum</h2>
+        <canvas id="spec"></canvas>
+        <h2 style="margin-top:8px">Fit over CD and height</h2>
+        <canvas id="chi"></canvas>
+        <dl>
+          <dt>Misfit (χ², 1 = perfect)</dt><dd id="r-chi"></dd>
+          <dt>Best-fit CD</dt><dd id="r-bestcd"></dd>
+          <dt>Best-fit height</dt><dd id="r-besth"></dd>
+        </dl>
+      </section>
+      <section data-step="2">
+        <h2>X-ray detector · scattered intensity (log)</h2>
+        <canvas id="saxs"></canvas>
+        <dl>
+          <dt>Left/right imbalance (tilt)</dt><dd id="r-asym"></dd>
+          <dt>Bow precision</dt><dd id="r-xbow"></dd>
+          <dt>Tilt precision</dt><dd id="r-xtilt"></dd>
+        </dl>
+      </section>
+      <section data-step="3">
+        <h2>Bottom CD precision · speed</h2>
+        <canvas id="cmp"></canvas>
+        <dl>
+          <dt>Optical signal from the bottom</dt><dd id="r-optsens"></dd>
+        </dl>
+      </section>
+      <section>
+        <p class="fine">KLA states: SpectraShape™ 12k characterises CD and 3D shape of nanosheets, finFETs, DRAM and stacked NAND (CD, gate recess, sidewall angle, resist and hardmask height, pitch walking, on-device overlay) using optical technologies and patented algorithms at high throughput. Axion® T2000 is X-ray dimensional metrology for high-aspect-ratio 3D NAND and DRAM structures (bending, bowing, CD profile, etch depth, ellipticity, tilt), inline and non-destructive, replacing long-lead-time FIB-SEM, TEM and cross-section SEM. The two are separate tools; the scene shows both heads on one stage. Pitch, the effective-medium optics, Si dispersion, noise, the Born-approximation scattering, flux, times and depth sensitivity are <em class="assumed">[assumed]</em>.</p>
+      </section>
+    </aside>
+
+    <p id="prompt" class="prompt"></p>
+
+    <footer class="controls">
+      <label class="ctl" data-step="0 3">
+        <span class="name">Hole depth <em id="v-depth"></em></span>
+        <input id="depth" type="range" min="1" max="10" step="0.1" />
+      </label>
+      <label class="ctl" data-step="0">
+        <span class="name">Top CD <em id="v-topCD"></em></span>
+        <input id="topCD" type="range" min="60" max="130" step="1" />
+      </label>
+      <label class="ctl" data-step="0 2">
+        <span class="name">Bow <em id="v-bow"></em></span>
+        <input id="bow" type="range" min="0" max="50" step="1" />
+      </label>
+      <label class="ctl" data-step="0 2">
+        <span class="name">Tilt <em id="v-tilt"></em></span>
+        <input id="tilt" type="range" min="0" max="0.6" step="0.01" />
+      </label>
+      <label class="ctl" data-step="1">
+        <span class="name">Model CD <em id="v-cdModel"></em></span>
+        <input id="cdModel" type="range" min="50" max="140" step="0.5" />
+        <button id="fit" class="mini">Fit</button>
+      </label>
+      <label class="ctl" data-step="1">
+        <span class="name">Model height <em id="v-hModel"></em></span>
+        <input id="hModel" type="range" min="440" max="560" step="1" />
+      </label>
+      <label class="ctl" data-step="1">
+        <span class="name">Spectrum noise <em id="v-noise"></em></span>
+        <input id="noise" type="range" min="0.5" max="20" step="0.5" />
+      </label>
+      <label class="ctl" data-step="2">
+        <span class="name">Exposure <em id="v-exp"></em></span>
+        <input id="exp" type="range" min="1" max="300" step="1" />
+      </label>
+      <label class="ctl" data-step="3">
+        <span class="name">Sites per wafer <em id="v-sites"></em></span>
+        <input id="sites" type="range" min="1" max="49" step="1" />
+      </label>
+    </footer>
+
+    <script type="module" src="/src/shape/main.js"></script>
+    <script type="module" src="/src/shared/kla-media.js"></script>
+  </body>
+</html>
