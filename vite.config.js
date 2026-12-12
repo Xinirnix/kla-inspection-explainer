@@ -28,7 +28,7 @@ const contactFooter = {
 const SITE = 'https://xinirnix.github.io/kla-inspection-explainer/';
 const SITE_NAME = 'KLA inspection explainers';
 // Paste the content="..." value of Google Search Console's HTML-tag verification here.
-const GOOGLE_SITE_VERIFICATION = '';
+const GOOGLE_SITE_VERIFICATION = 'NzP5GVQAt8WdlvjsJtf85NkQynHc1oTp8mmY2L4A1Sw';
 const metas = {};
 for (const slug of Object.keys(pages)) {
   const f = resolve(root, 'src', slug, 'meta.js');
