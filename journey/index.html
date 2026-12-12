@@ -13,11 +13,17 @@
       <header>
         <div class="top"><a class="hub-link" href="../">← All</a><span class="chapter">Wafer journey</span></div>
         <h1>From bare wafer to packaged chip: where each tool looks</h1>
-        <p class="lede">A chip passes hundreds of process steps over two to three months. Here is a simplified flow with the KLA tool that watches each step. Pick a step to see the chip in cross-section. Then break a process tool and see how much it costs to find the problem late: every wafer that passes the faulty tool before anyone notices is lost.</p>
+        <p class="lede">A chip passes hundreds of process steps over two to three months. Here is a simplified flow with the KLA tools that watch each step. When a process tool goes bad, every wafer that passes it before anyone notices is lost. So it matters where you inspect.</p>
       </header>
+      <ol class="howto">
+        <li><b>Break a tool:</b> press <span class="k bad">Break</span> on the step where a process tool goes bad.</li>
+        <li><b>Place inspections:</b> switch <span class="k on">Inspect</span> on or off for each step.</li>
+        <li><b>Read the result</b> below: where the problem is caught, how late, and what it costs.</li>
+      </ol>
       <section class="flow" id="flow"></section>
+      <p class="story" id="story"></p>
       <section class="grid">
-        <div class="panel">
+        <div class="panel xs">
           <h2 id="x-title">Cross-section</h2>
           <canvas id="xsec"></canvas>
           <ul class="tools" id="tools"></ul>
@@ -40,7 +46,7 @@
             <dt>Scrap value</dt><dd id="r-cost"></dd>
             <dt>Line yield (1 cm² die)</dt><dd id="r-yield"></dd>
           </dl>
-          <p class="fine">Tick <b>inspect</b> on a step to put a tool there, and click a step's name to break the tool at that step. Cycle times, wafer values, tool rates, the 4-hour review and the 40 % defect reduction from inspecting are <em class="assumed">[assumed]</em> round numbers; real flows have many more steps and loops. Yield model: Y = exp(−D·A).</p>
+          <p class="fine">Tap a step's name to see the chip in cross-section at that point. Cycle times, wafer values, tool rates, the 4-hour review and the 40 % defect reduction from inspecting are <em class="assumed">[assumed]</em> round numbers; real flows have many more steps and loops. Yield model: Y = exp(−D·A).</p>
         </div>
       </section>
       <p class="more">Words you don't know? See the <a href="../glossary/">glossary</a>.</p>

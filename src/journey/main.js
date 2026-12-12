@@ -4,20 +4,24 @@ import { STEPS, excursion, lineYield } from './model.js';
 const $ = (id) => document.getElementById(id);
 // pages that exist on this site (a tool whose page is not built yet is shown without a link)
 const LIVE = new Set(Object.keys(import.meta.glob('../*/meta.js')).map((p) => p.split('/')[1]));
-const state = { sel: 2, bad: 3, inspected: STEPS.map((s, i) => [0, 2, 3, 6, 8, 10].includes(i)), sample: 25, rate: 20 };
+const state = { sel: 3, bad: 3, inspected: STEPS.map((s, i) => [0, 2, 3, 6, 8, 10].includes(i)), sample: 25, rate: 20 };
 
 function buildFlow() {
   $('flow').innerHTML = STEPS.map((s, i) => `
     <div class="step" data-i="${i}">
       <span class="n">${String(i + 1).padStart(2, '0')}</span>
-      <button class="name" title="select this step; click again to break a tool here">${s.label}</button>
+      <button class="name" title="show the cross-section after this step">${s.label}</button>
       <span class="flag"></span>
-      <label><input type="checkbox" ${state.inspected[i] ? 'checked' : ''} /> inspect</label>
+      <div class="acts">
+        <button class="insp" aria-pressed="false" title="put a KLA inspection after this step">Inspect</button>
+        <button class="brk" title="a process tool at this step goes bad">Break</button>
+      </div>
     </div>`).join('');
   $('flow').querySelectorAll('.step').forEach((el) => {
     const i = +el.dataset.i;
-    el.querySelector('button').addEventListener('click', () => { if (state.sel === i) state.bad = i; state.sel = i; update(); });
-    el.querySelector('input').addEventListener('change', (e) => { state.inspected[i] = e.target.checked; update(); });
+    el.querySelector('.name').addEventListener('click', () => { state.sel = i; update(); });
+    el.querySelector('.insp').addEventListener('click', () => { state.inspected[i] = !state.inspected[i]; update(); });
+    el.querySelector('.brk').addEventListener('click', () => { state.bad = i; state.sel = i; update(); });
   });
 }
 
@@ -104,7 +108,12 @@ function update() {
     el.classList.toggle('sel', i === state.sel);
     el.classList.toggle('bad', i === state.bad);
     el.classList.toggle('det', i === ex.det);
-    el.querySelector('.flag').textContent = i === state.bad ? 'tool goes bad' : i === ex.det ? 'caught here' : '';
+    el.querySelector('.flag').textContent = i === state.bad && i === ex.det ? 'breaks · caught here' : i === state.bad ? 'tool broke here' : i === ex.det ? 'caught here' : '';
+    const ins = el.querySelector('.insp');
+    ins.classList.toggle('on', state.inspected[i]); ins.setAttribute('aria-pressed', state.inspected[i]);
+    ins.textContent = state.inspected[i] ? '✓ Inspect' : 'Inspect';
+    const brk = el.querySelector('.brk');
+    brk.classList.toggle('on', i === state.bad); brk.textContent = i === state.bad ? '✗ Broken' : 'Break';
   });
   $('x-title').textContent = `Step ${state.sel + 1} · ${STEPS[state.sel].label}`;
   $('tools').innerHTML = STEPS[state.sel].tools.map((t) => {
@@ -124,6 +133,11 @@ function update() {
   $('r-cost').className = ex.cost > 5e6 ? 'bad' : 'good';
   $('r-yield').textContent = `${(lineYield({ inspected: state.inspected }) * 100).toFixed(1)} %`;
   drawCost(ex);
+  const late = ex.det < 0;
+  $('story').innerHTML = `A tool breaks at <b class="r">step ${state.bad + 1}, ${STEPS[state.bad].label}</b>. `
+    + (late ? 'No inspection follows it, so the problem shows up only at <b class="r">electrical test after packaging</b>'
+      : `The first inspection after it is at <b class="${ex.det === state.bad ? 'g' : 'r'}">step ${ex.det + 1}, ${STEPS[ex.det].label}</b>`)
+    + `: about <b>${ex.hours > 48 ? `${(ex.hours / 24).toFixed(1)} days` : `${ex.hours.toFixed(0)} h`}</b> later, with <b>${Math.round(ex.wafers).toLocaleString('en-US')} wafers</b> exposed, worth <b class="${ex.cost > 5e6 ? 'r' : 'g'}">${money(ex.cost)}</b>.`;
 }
 
 for (const id of ['sample', 'rate']) {
