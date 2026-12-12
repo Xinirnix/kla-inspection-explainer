@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spot the defect: optical inspection vs e-beam review · KLA inspection explainers</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%276%27 y=%276%27 width=%2720%27 height=%2720%27 rx=%272%27 fill=%27none%27 stroke=%27%235fd3ff%27 stroke-width=%273%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2712%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <main class="gm">
+      <header>
+        <div class="top"><a class="hub-link" href="../">← All</a><span class="chapter">Game · defect classification</span></div>
+        <h1>Spot the defect: what can an inspector actually see?</h1>
+        <p class="lede">An optical inspector scans the whole wafer fast and flags every spot where a die differs from its neighbour. It finds the defect, but it cannot resolve 16 nm lines, so it cannot say what the defect is. A sample of the flagged spots then goes to an e-beam review tool, which images each one at nanometre resolution so it can be classified. Here you are the classifier. Every image is rendered live from real geometry by an optical or an e-beam model.</p>
+      </header>
+      <section class="grid">
+        <div class="panel">
+          <div class="row"><span id="round"></span><span class="keys">keys: 1–5 classify · M switch image · Enter next</span></div>
+          <div class="view">
+            <canvas id="img"></canvas>
+            <div class="truthbox hide"><canvas id="truth"></canvas><span>TRUE GEOMETRY · defect in red</span></div>
+          </div>
+          <div id="bins"></div>
+        </div>
+        <div class="panel">
+          <h2>Image</h2>
+          <div class="ctl">
+            <div class="seg" data-seg="mode"><button data-v="optical">Optical inspection</button><button data-v="sem">E-beam review</button></div>
+          </div>
+          <label class="ctl" id="dose-ctl">
+            <span class="name">Dose <em id="v-dose"></em></span>
+            <input id="dose" type="range" min="2" max="60" step="1" />
+          </label>
+          <p id="feedback"></p>
+          <div class="row"><div id="hist"></div><button id="next">Next defect →</button></div>
+          <h2>Score</h2>
+          <dl class="res">
+            <dt>Right on optical images</dt><dd id="s-opt"></dd>
+            <dt>Right with e-beam review</dt><dd id="s-sem"></dd>
+            <dt>Killers escaped (called nuisance)</dt><dd id="s-esc"></dd>
+            <dt>False kills (nuisance called killer)</dt><dd id="s-fk"></dd>
+            <dt>Review tool time used</dt><dd id="s-time"></dd>
+          </dl>
+          <p class="fine">KLA pairs its optical patterned-wafer inspectors (for example the <a href="../bbp/">broadband plasma</a> and <a href="../voyager/">laser scanning</a> systems) with e-beam review and classification systems such as the eDR series. In this game the patterns (32 nm pitch lines with 16 nm CD, 40 nm pitch contacts), the optical spot size of about 130 nm, the 2 nm e-beam probe, secondary-electron contrast, shot noise and review times are <em class="assumed">[assumed]</em> illustrations, not KLA specifications. The optical view is a die-to-die difference image, as an inspector uses.</p>
+        </div>
+      </section>
+      <p class="more">See the <a href="../esl10/">eSL10 e-beam page</a> for how beam physics sets what an e-beam tool can see, and the <a href="../glossary/">glossary</a> for terms.</p>
+    </main>
+    <script type="module" src="/src/game/main.js"></script>
+    <script type="module" src="/src/shared/kla-media.js"></script>
+  </body>
+</html>
