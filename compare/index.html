@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sensitivity versus speed: which inspector when · KLA inspection explainers</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%276%27 y=%276%27 width=%2720%27 height=%2720%27 rx=%272%27 fill=%27none%27 stroke=%27%235fd3ff%27 stroke-width=%273%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2712%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <main class="cmp">
+      <header>
+        <div class="top"><a class="hub-link" href="../">← All</a><span class="chapter">Comparison</span></div>
+        <h1>Sensitivity costs speed. Every tool sits on its own curve.</h1>
+        <p class="lede">Each curve is computed live from the models on the other pages: every point is one setting of that tool's speed knob (pixel size, scan time or dose), plotted as the area it covers per hour against the smallest defect it still catches. Set what you need to find and how much area you must cover, and see which tools can do it.</p>
+      </header>
+      <section class="grid">
+        <div class="plot"><canvas id="chart"></canvas><p class="busy" id="busy">computing curves…</p></div>
+        <aside class="side">
+          <label class="ctl">
+            <span class="name">Defect you must catch <em id="v-need"></em></span>
+            <input id="need" type="range" min="0" max="1000" step="1" />
+          </label>
+          <label class="ctl">
+            <span class="name">Area to cover per hour <em id="v-area"></em></span>
+            <input id="area" type="range" min="0" max="1000" step="1" />
+            <span class="hint" id="h-area"></span>
+          </label>
+          <h2>Can do it</h2>
+          <ul id="verdict" class="verdict"></ul>
+          <p class="fine">Curves are each page's default case: Surfscan, a particle on bare silicon; 39xx, a bridge on poly; Voyager, a defect on EUV resist; eSL10, a particle under the beam; Kronos, a short in bonded-wafer RDL; ICOS, foreign material on a package. Defect types differ, so the curves compare how each tool trades size for speed, not a head-to-head spec. All model constants are <em class="assumed">[assumed]</em> as noted on each page.</p>
+        </aside>
+      </section>
+    </main>
+    <script type="module" src="/src/compare/main.js"></script>
+  </body>
+</html>
