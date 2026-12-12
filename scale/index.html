@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scale explorer: from a 300 mm wafer to a 10 nm defect · KLA inspection explainers</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%276%27 y=%276%27 width=%2720%27 height=%2720%27 rx=%272%27 fill=%27none%27 stroke=%27%235fd3ff%27 stroke-width=%273%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2712%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+
+    <header class="story-title">
+      <div class="top"><a class="hub-link" href="../">← All</a><span class="chapter">Scale explorer</span></div>
+      <h1>From a 300 mm wafer to a 10 nm defect</h1>
+      <p class="sub">An inspector has to find something 30 million times smaller than the wafer it sits on. Dive in, or scroll and pinch, from the whole wafer through dies, blocks, cell rows and metal lines down to the silicon atoms. Turn on a tool to see its pixel next to the defect.</p>
+    </header>
+
+    <aside class="readout">
+      <section>
+        <h2>You are looking at</h2>
+        <p class="big" id="r-level"></p>
+        <dl>
+          <dt>Width of view</dt><dd id="r-fov"></dd>
+          <dt>Zoom from the wafer</dt><dd id="r-zoom"></dd>
+        </dl>
+      </section>
+      <section>
+        <h2>Blown up</h2>
+        <p id="r-ana"></p>
+      </section>
+      <section id="tool-rows">
+        <h2>This tool on the whole wafer</h2>
+        <dl>
+          <dt>Pixel</dt><dd id="r-px"></dd>
+          <dt>Pixels per wafer</dt><dd id="r-all"></dd>
+          <dt>Time to image it all</dt><dd id="r-time"></dd>
+          <dt>Defect fills of one pixel</dt><dd id="r-fill"></dd>
+        </dl>
+      </section>
+      <section>
+        <p class="fine">The wafer (300 mm) and silicon lattice (0.543 nm cell, surface atoms 0.384 nm apart) are physical facts. The die size, floorplan, 200 nm cell rows, 28 nm metal pitch, tool pixel sizes, optical spot and pixel rates are generic <em class="assumed">[assumed]</em> values, not KLA specifications. An optical inspector finds a defect much smaller than its pixel from the light it scatters or the change it makes in the image, not by resolving it. See the <a href="../bbp/">broadband plasma</a>, <a href="../surfscan/">Surfscan</a> and <a href="../esl10/">eSL10</a> pages.</p>
+      </section>
+    </aside>
+
+    <footer class="controls">
+      <div class="ctl"><span class="name">Dive</span><button id="play">▶ Dive</button></div>
+      <label class="ctl wide">
+        <span class="name">Zoom (log scale)</span>
+        <input id="zoom" type="range" />
+      </label>
+      <div class="ctl">
+        <span class="name">Show a tool's pixel</span>
+        <div class="seg" data-seg="tool"><button data-v="none">None</button><button data-v="optical">Optical</button><button data-v="ebeam">E-beam</button></div>
+      </div>
+      <div class="ctl">
+        <span class="name">If the wafer were as big as</span>
+        <div class="seg" data-seg="ana"><button data-v="pitch">Football pitch</button><button data-v="city">Amsterdam</button><button data-v="nl">Netherlands</button><button data-v="earth">Earth</button></div>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/scale/main.js"></script>
+    <script type="module" src="/src/shared/kla-media.js"></script>
+  </body>
+</html>

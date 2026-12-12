@@ -1,0 +1,10 @@
+@import '../shared/base.css';
+@import '../shared/story.css';
+html, body { height: 100%; overflow: hidden; }
+#view { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; touch-action: none; }
+.hide { display: none !important; }
+#play { padding: 7px 12px; border-radius: 6px; border: 1px solid rgba(95,211,255,0.7); background: rgba(95,211,255,0.12); color: var(--text); font: 600 12px var(--mono); cursor: pointer; }
+.readout .big { font: 600 13px var(--sans); color: var(--text); line-height: 1.4; margin: 0; }
+.readout #r-ana { font-size: 13px; line-height: 1.5; color: #d6dbe2; margin: 0; }
+.controls .ctl.wide { flex: 3 1 360px; }
+.fine a { color: var(--cool); }
