@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wafer-level packaging inspection (Kronos) · KLA inspection explainers</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%276%27 y=%276%27 width=%2720%27 height=%2720%27 rx=%272%27 fill=%27none%27 stroke=%27%235fd3ff%27 stroke-width=%273%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2712%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <header class="story-title">
+      <div class="top"><a class="hub-link" href="../">← All</a><span id="chapter" class="chapter"></span></div>
+      <h1 id="step-title"></h1>
+      <p id="step-sub" class="sub"></p>
+    </header>
+
+    <nav id="tracker" class="tracker">
+      <ol></ol>
+      <div class="nav"><button class="back">← Back</button><button class="next">Next →</button></div>
+    </nav>
+
+    <aside class="readout">
+      <section data-step="1 2">
+        <h2>Focus error along one swath</h2>
+        <canvas id="focus"></canvas>
+        <dl>
+          <dt>Focus depth · resolution</dt><dd id="r-dof"></dd>
+          <dt>Tracking error at the edge</dt><dd id="r-err"></dd>
+          <dt>Defect signal kept</dt><dd id="r-kept"></dd>
+          <dt>Wafer area in focus</dt><dd id="r-in"></dd>
+          <dt>Wafers / hour</dt><dd id="r-wph"></dd>
+        </dl>
+      </section>
+      <section data-step="2">
+        <h2>RDL under the objective</h2>
+        <canvas id="rdl"></canvas>
+        <dl>
+          <dt>Is it a killer?</dt><dd id="r-killer"></dd>
+          <dt>Defect SNR</dt><dd id="r-snr"></dd>
+        </dl>
+      </section>
+      <section data-step="3">
+        <h2>One die · what gets inspected</h2>
+        <canvas id="die"></canvas>
+        <canvas id="bins"></canvas>
+        <dl>
+          <dt>Nuisance per wafer</dt><dd id="r-nuis"></dd>
+          <dt>Good dies rejected (overkill)</dt><dd id="r-over"></dd>
+          <dt>Real defects escaping</dt><dd id="r-esc"></dd>
+        </dl>
+      </section>
+      <section>
+        <p class="fine">KLA states: Kronos™ 1190XR has high resolution optics for advanced wafer-level packaging (3D IC, high-density fan-out), inspection down to 150 nm at post-dicing, pre-bonding, Cu pads, Cu pillars, bumps, TSVs and RDL, handles bonded, thinned, warped and diced substrates (eXtended Range), DefectWise® AI against overkill and escapes, and DesignWise® refining FlexPoint™ care areas with design input. Wavelength (400 nm), NA (0.9), sensor line rate, swath, autofocus bandwidths, bows, die-step heights, noise counts and classifier separations are <em class="assumed">[assumed]</em>. Depth of focus = λ/NA², resolution = 0.61 λ/NA; the focus servo is first order.</p>
+      </section>
+    </aside>
+
+    <p id="prompt" class="prompt"></p>
+
+    <footer class="controls">
+      <div class="ctl" data-step="0 1">
+        <span class="name">Substrate</span>
+        <div class="seg" data-seg="sub"><button data-v="bonded">Bonded</button><button data-v="thinned">Thinned</button><button data-v="diced">Diced on frame</button></div>
+      </div>
+      <label class="ctl" data-step="1">
+        <span class="name">Wafer bow <em id="v-bow"></em></span>
+        <input id="bow" type="range" min="0" max="1000" step="10" />
+      </label>
+      <div class="ctl" data-step="1">
+        <span class="name">Autofocus</span>
+        <div class="seg" data-seg="af"><button data-v="off">Off</button><button data-v="on">Tracking</button></div>
+      </div>
+      <label class="ctl" data-step="1">
+        <span class="name">Autofocus bandwidth <em id="v-afHz"></em></span>
+        <input id="afHz" type="range" min="50" max="1500" step="10" />
+      </label>
+      <label class="ctl" data-step="1 2">
+        <span class="name">Pixel <em id="v-pix"></em></span>
+        <input id="pix" type="range" min="0.15" max="1" step="0.01" />
+        <span class="hint">bigger pixel = faster scan</span>
+      </label>
+      <label class="ctl" data-step="2">
+        <span class="name">RDL line / space <em id="v-ls"></em></span>
+        <input id="ls" type="range" min="1" max="10" step="0.5" />
+      </label>
+      <div class="ctl" data-step="2">
+        <span class="name">Defect <em id="v-size"></em></span>
+        <div class="seg" data-seg="type"><button data-v="short">Short</button><button data-v="open">Open</button><button data-v="residue">Residue</button></div>
+        <input id="size" type="range" min="0" max="1000" step="1" />
+      </div>
+      <label class="ctl" data-step="3">
+        <span class="name">Care area <em id="v-care"></em></span>
+        <input id="care" type="range" min="0.1" max="1" step="0.01" />
+      </label>
+      <div class="ctl" data-step="3">
+        <span class="name">Design input</span>
+        <div class="seg" data-seg="dw"><button data-v="off">FlexPoint only</button><button data-v="on">+ DesignWise</button></div>
+      </div>
+      <div class="ctl" data-step="3">
+        <span class="name">Classifier</span>
+        <div class="seg" data-seg="deep"><button data-v="off">Rule-based</button><button data-v="on">DefectWise AI</button></div>
+      </div>
+      <label class="ctl" data-step="3">
+        <span class="name">Cut <em id="v-cut"></em></span>
+        <input id="cut" type="range" min="-1" max="6" step="0.1" />
+      </label>
+    </footer>
+
+    <script type="module" src="/src/kronos/main.js"></script>
+  </body>
+</html>
