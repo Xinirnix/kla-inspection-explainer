@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yield, excursions and inspection sampling · KLA inspection explainers</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%276%27 y=%276%27 width=%2720%27 height=%2720%27 rx=%272%27 fill=%27none%27 stroke=%27%235fd3ff%27 stroke-width=%273%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2712%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <header class="story-title">
+      <div class="top"><a class="hub-link" href="../">← All</a><span id="chapter" class="chapter"></span></div>
+      <h1 id="step-title"></h1>
+      <p id="step-sub" class="sub"></p>
+    </header>
+
+    <nav id="tracker" class="tracker">
+      <ol></ol>
+      <div class="nav"><button class="back">← Back</button><button class="next">Next →</button></div>
+    </nav>
+
+    <aside class="readout">
+      <section data-step="0">
+        <h2>One wafer, killer defects in white</h2>
+        <canvas id="wmap"></canvas>
+        <dl>
+          <dt>Dies per wafer</dt><dd id="r-dpw"></dd>
+          <dt>Model yield</dt><dd id="r-y"></dd>
+          <dt>This wafer</dt><dd id="r-wy"></dd>
+          <dt>Killer defects on it</dt><dd id="r-def"></dd>
+        </dl>
+      </section>
+      <section data-step="1">
+        <h2>Defects per inspected wafer</h2>
+        <canvas id="ctl"></canvas>
+        <dl>
+          <dt>False alarms (healthy wafers)</dt><dd id="r-fa"></dd>
+          <dt>Wafers to catch it (avg)</dt><dd id="r-arl"></dd>
+          <dt>This run caught it at</dt><dd id="r-this"></dd>
+        </dl>
+      </section>
+      <section data-step="2">
+        <h2>Two days of lots through the etch step</h2>
+        <canvas id="lots"></canvas>
+        <dl>
+          <dt>Time to alarm (avg)</dt><dd id="r-time"></dd>
+          <dt>Wafers processed meanwhile</dt><dd id="r-risk"></dd>
+          <dt>Inspector time</dt><dd id="r-load"></dd>
+          <dt>False alarms per week</dt><dd id="r-false"></dd>
+        </dl>
+      </section>
+      <section data-step="3">
+        <h2>Cost per month for this step</h2>
+        <canvas id="cost"></canvas>
+        <dl>
+          <dt>Inspection + false alarms</dt><dd id="r-insp"></dd>
+          <dt>Expected excursion loss</dt><dd id="r-loss"></dd>
+          <dt>Total</dt><dd id="r-total"></dd>
+          <dt>Cheapest plan (lots × wafers)</dt><dd id="r-best" class="good"></dd>
+        </dl>
+      </section>
+      <section>
+        <p class="fine">KLA states that its defect inspection and review systems are used for process tool qualification, wafer qualification, R&amp;D and tool, process and line monitoring, so engineers can detect, resolve and monitor critical yield excursions, for faster yield ramp and higher production yield. The yield formulas (Poisson, Stapper negative binomial) and the Shewhart control limit are textbook. Defect counts, spread, clustering α = 2, lots per day, the 4-hour review, scan rate, cost per scan, false-alarm cost, kill fraction and wafer values are <em class="assumed">[assumed]</em> round numbers.</p>
+      </section>
+    </aside>
+
+    <p id="prompt" class="prompt"></p>
+
+    <footer class="controls">
+      <label class="ctl" data-step="0">
+        <span class="name">Killer defect density <em id="v-d0"></em></span>
+        <input id="d0" type="range" min="0.01" max="1" step="0.01" />
+      </label>
+      <label class="ctl" data-step="0">
+        <span class="name">Die size <em id="v-area"></em></span>
+        <input id="area" type="range" min="10" max="800" step="10" />
+      </label>
+      <div class="ctl" data-step="0">
+        <span class="name">Clustering</span>
+        <div class="seg" data-seg="cluster"><button data-v="off">Off (Poisson)</button><button data-v="on">On (α = 2)</button></div>
+      </div>
+      <label class="ctl" data-step="1 2">
+        <span class="name">Excursion <em id="v-shift"></em></span>
+        <input id="shift" type="range" min="1.1" max="3" step="0.05" />
+      </label>
+      <label class="ctl" data-step="1 2">
+        <span class="name">Control limit <em id="v-k"></em></span>
+        <input id="k" type="range" min="1.5" max="4.5" step="0.1" />
+      </label>
+      <label class="ctl" data-step="2 3">
+        <span class="name">Lots sampled <em id="v-f"></em></span>
+        <input id="f" type="range" min="0" max="9" step="1" />
+      </label>
+      <div class="ctl" data-step="2 3">
+        <span class="name">Wafers per sampled lot</span>
+        <div class="seg" data-seg="w"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="5">5</button><button data-v="8">8</button><button data-v="25">25</button></div>
+      </div>
+      <label class="ctl" data-step="3">
+        <span class="name">Excursions <em id="v-exc"></em></span>
+        <input id="exc" type="range" min="0.02" max="2" step="0.02" />
+      </label>
+      <label class="ctl" data-step="3">
+        <span class="name">Wafer value at this step <em id="v-wafer"></em></span>
+        <input id="wafer" type="range" min="1000" max="20000" step="500" />
+      </label>
+    </footer>
+
+    <script type="module" src="/src/yield/main.js"></script>
+    <script type="module" src="/src/shared/kla-media.js"></script>
+  </body>
+</html>

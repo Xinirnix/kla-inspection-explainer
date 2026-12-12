@@ -37,6 +37,7 @@ export const MEDIA = {
   shape: { videos: ['axion'], pages: ['metro'] },
   bonding: { videos: ['packaging'], pages: ['wlp', 'metro'] },
   teron: { videos: [], pages: ['reticle'] },
+  yield: { videos: ['innovations'], pages: ['defect'], note: 'A general KLA overview of process control.' },
   journey: { videos: ['innovations'], pages: ['defect', 'metro'] },
   compare: { videos: ['bbp', 'voyager', 'esl10'], pages: ['defect'] },
   history: { videos: ['anniversary'], pages: [] },
