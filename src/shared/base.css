@@ -35,3 +35,7 @@ button.on { background: rgba(95, 211, 255, 0.14); border-color: rgba(95, 211, 25
 /* Full-screen explainers (fixed .controls bar at the bottom): tuck it into the bar's bottom-right corner */
 body:has(.controls) .site-contact { position: fixed; right: 16px; bottom: 4px; z-index: 3; padding: 0; font-size: 11px; }
 body:has(.site-contact) .controls { padding-bottom: 26px; } /* room for the contact line under the sliders */
+
+/* Shown only without JavaScript (and readable by crawlers) */
+.noscript { max-width: 760px; margin: 40px auto; padding: 0 20px; line-height: 1.55; }
+.noscript a { color: var(--cool); }

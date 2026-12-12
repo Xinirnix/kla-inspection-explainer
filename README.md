@@ -40,3 +40,11 @@ Every part is parented to a `G_<group>` empty; the page animates those empties. 
 ## Adding an explainer
 
 Same as crossfixx-explainer: create `<slug>/index.html` (script `/src/<slug>/main.js`, a `← All` hub link), put the code in `src/<slug>/`, add `src/<slug>/meta.js` with `title`, `summary`, `tags`, `order` and an optional `thumb`. No shared file needs editing. Use relative links between pages (`../`), because the site is served under `/kla-inspection-explainer/`.
+
+## Search engines and link previews
+
+`vite.config.js` adds, per page, a meta description, canonical URL, Open Graph / Twitter preview
+(`public/og/<slug>.jpg`, 1200×630), JSON-LD structured data and a `<noscript>` text block, all from
+`src/<slug>/meta.js`. The build also writes `sitemap.xml` and `robots.txt`. To verify the site in
+Google Search Console with the HTML-tag method, paste the tag's `content` value into
+`GOOGLE_SITE_VERIFICATION` in `vite.config.js` and push.
