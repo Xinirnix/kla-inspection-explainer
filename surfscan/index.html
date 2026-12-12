@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Unpatterned wafer inspection · KLA inspection explainers</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2712%27 fill=%27none%27 stroke=%27%235fd3ff%27 stroke-width=%273%27/%3E%3Ccircle cx=%2720%27 cy=%2713%27 r=%272.5%27 fill=%27%23ffb35c%27/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <header class="story-title">
+      <div class="top"><a class="hub-link" href="../">← All</a><span id="chapter" class="chapter"></span></div>
+      <h1 id="step-title"></h1>
+      <p id="step-sub" class="sub"></p>
+    </header>
+
+    <nav id="tracker" class="tracker">
+      <ol></ol>
+      <div class="nav"><button class="back">← Back</button><button class="next">Next →</button></div>
+    </nav>
+
+    <aside class="readout">
+      <section>
+        <h2>Detector signal · probe defect</h2>
+        <canvas id="trace"></canvas>
+        <dl>
+          <dt>Defect signal</dt><dd id="r-S"></dd>
+          <dt>Haze background</dt><dd id="r-B"></dd>
+          <dt>SNR</dt><dd id="r-snr"></dd>
+          <dt>Verdict</dt><dd id="r-verdict"></dd>
+        </dl>
+      </section>
+      <section>
+        <h2>SNR vs size</h2>
+        <canvas id="curve"></canvas>
+        <dl>
+          <dt>Smallest particle</dt><dd id="r-minp"></dd>
+          <dt>Smallest pit (COP)</dt><dd id="r-minpit"></dd>
+          <dt>Smallest flat residue</dt><dd id="r-minres"></dd>
+        </dl>
+      </section>
+      <section>
+        <h2>Throughput</h2>
+        <dl>
+          <dt>Scan time</dt><dd id="r-T"></dd>
+          <dt>Wafers / hour</dt><dd id="r-wph"></dd>
+          <dt>On the map</dt><dd id="r-map"></dd>
+        </dl>
+        <p class="fine">KLA states: DUV laser, normal illumination (NI) and phase contrast channel (PCC) modes, bare wafers, smooth and rough films, fragile resists. Wavelength (266 nm), power, pixel rate, haze levels and the detection threshold are <em class="assumed">[assumed]</em>, chosen so a 20 nm sphere on bare Si sits at the threshold at 60 s per wafer.</p>
+      </section>
+    </aside>
+
+    <p id="prompt" class="prompt"></p>
+
+    <footer class="controls">
+      <div class="ctl">
+        <span class="name">Surface</span>
+        <div class="seg" data-seg="surface">
+          <button data-v="bare">Bare Si</button><button data-v="smooth">Smooth film</button><button data-v="rough">Rough film</button><button data-v="resist">Resist</button>
+        </div>
+        <span class="hint" id="h-surface"></span>
+      </div>
+      <div class="ctl">
+        <span class="name">Illumination</span>
+        <div class="seg" data-seg="illum">
+          <button data-v="oblique">Oblique 70°</button><button data-v="normal">Normal (NI)</button>
+        </div>
+        <span class="seg"><button id="pcc">Phase contrast (PCC)</button></span>
+      </div>
+      <div class="ctl">
+        <span class="name">Probe defect <em id="v-size"></em></span>
+        <div class="seg" data-seg="ptype">
+          <button data-v="particle">Particle</button><button data-v="pit">Pit (COP)</button><button data-v="residue">Flat residue</button>
+        </div>
+        <input id="size" type="range" min="0" max="1000" step="1" />
+      </div>
+      <label class="ctl">
+        <span class="name">Pixel size <em id="v-pix"></em></span>
+        <input id="pix" type="range" min="1" max="10" step="0.1" />
+        <span class="hint">smaller pixel = less haze per pixel, more pixels to read</span>
+      </label>
+      <label class="ctl">
+        <span class="name">Scan time per wafer <em id="v-scan"></em></span>
+        <input id="scan" type="range" min="0" max="1000" step="1" />
+        <span class="hint" id="h-scan"></span>
+      </label>
+      <div class="ctl">
+        <span class="name">Map</span>
+        <span class="seg"><button id="missed">Show missed defects</button></span>
+        <span class="hint">← → steps · drag to orbit</span>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/surfscan/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,96 @@
+/* Cinematic step-by-step HUD shared by every tool walkthrough:
+   chapter label + big step title (top left), step tracker (top right),
+   prompt caption (bottom centre, above the control bar). */
+
+html, body { height: 100%; overflow: hidden; }
+#app { position: fixed; inset: 0; }
+#app canvas { display: block; }
+.label-layer { position: absolute; inset: 0; pointer-events: none; }
+
+.story-title { position: fixed; top: 18px; left: 22px; z-index: 3; max-width: 520px; }
+/* soft dark wash behind the title so it stays readable over bright parts */
+body::before {
+  content: ''; position: fixed; z-index: 2; pointer-events: none; left: 0; top: 0; width: 760px; height: 300px;
+  background: radial-gradient(ellipse at 0 0, rgba(6, 9, 16, 0.85), rgba(6, 9, 16, 0.5) 45%, transparent 72%);
+}
+.story-title .top { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+.story-title .chapter {
+  font: 600 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--cool);
+  padding: 3px 8px; border: 1px solid rgba(95, 211, 255, 0.35); border-radius: 4px; background: rgba(10, 14, 24, 0.55);
+}
+.story-title h1 { margin: 0; font-size: clamp(22px, 3vw, 34px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.1; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6); }
+.story-title .sub { margin: 8px 0 0; font-size: 13.5px; line-height: 1.5; color: #c9d0da; max-width: 440px; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); }
+
+.tracker { position: fixed; top: 18px; right: 20px; z-index: 3; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.tracker ol { list-style: none; margin: 0; padding: 4px; display: flex; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.tracker li button { font: 500 11px var(--mono); padding: 5px 9px; color: var(--muted); border-color: transparent; }
+.tracker li button .n { color: var(--muted); margin-right: 6px; }
+.tracker li.done button { color: #c9d0da; }
+.tracker li.done button .n { color: #6dffb0; }
+.tracker li.on button { color: #fff; background: rgba(95, 211, 255, 0.14); border-color: rgba(95, 211, 255, 0.5); }
+.tracker li.on button .n { color: var(--cool); }
+.tracker .nav { display: flex; gap: 6px; }
+.tracker .nav button { background: var(--panel); }
+.tracker .nav .next { border-color: rgba(95, 211, 255, 0.55); color: #fff; }
+
+.prompt {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 132px; z-index: 3;
+  max-width: min(720px, 92vw); padding: 9px 16px; text-align: center;
+  font-size: 14.5px; line-height: 1.45; color: #f1f4f8; background: rgba(6, 9, 16, 0.72);
+  border: 1px solid var(--line); border-radius: 8px; backdrop-filter: blur(6px);
+  transition: opacity 0.3s;
+}
+.prompt b { color: var(--hot); font-weight: 600; }
+
+/* Bottom control bar */
+.controls {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; padding: 12px 22px 14px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 18px;
+  background: linear-gradient(to top, rgba(8, 10, 16, 0.96), rgba(8, 10, 16, 0.78));
+  border-top: 1px solid var(--line);
+}
+.ctl { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ctl .name { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+.ctl em { font: normal 500 12px var(--mono); color: var(--text); white-space: nowrap; }
+.ctl .hint { font: 10.5px var(--mono); color: var(--muted); }
+.seg { display: inline-flex; flex-wrap: wrap; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line); border-radius: 8px; padding: 3px; gap: 3px; }
+.seg button { border: 1px solid transparent; padding: 4px 8px; font-size: 11.5px; }
+
+input[type='range'] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; margin: 0; }
+input[type='range']::-webkit-slider-runnable-track { height: 3px; background: rgba(255, 255, 255, 0.16); border-radius: 2px; }
+input[type='range']::-moz-range-track { height: 3px; background: rgba(255, 255, 255, 0.16); border-radius: 2px; }
+input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(95, 211, 255, 0.35); }
+input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(95, 211, 255, 0.35); }
+
+/* Right-hand readout panel */
+.readout {
+  position: fixed; right: 20px; top: 104px; z-index: 3; width: 300px; padding: 12px 14px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; backdrop-filter: blur(8px);
+  max-height: calc(100vh - 260px); overflow-y: auto;
+}
+.readout h2 { margin: 0 0 6px; font: 600 11px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.readout canvas { width: 100%; display: block; }
+.readout dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 8px 0 0; font: 11.5px var(--mono); }
+.readout dt { color: var(--muted); }
+.readout dd { margin: 0; text-align: right; }
+.readout dd.good { color: #6dffb0; }
+.readout dd.bad { color: var(--warn); }
+.readout .fine { margin: 8px 0 0; font-size: 10.5px; color: var(--muted); line-height: 1.45; }
+.readout section + section { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+
+.part-label {
+  font: 500 11px var(--sans); color: #dfe4ea; white-space: nowrap; padding: 2px 7px;
+  background: rgba(8, 10, 16, 0.66); border: 1px solid var(--line); border-radius: 4px; transition: opacity 0.3s;
+}
+.assumed { color: var(--muted); font-style: normal; }
+
+@media (max-width: 900px) {
+  .story-title { left: 14px; right: 14px; top: 10px; }
+  .story-title .sub { display: none; }
+  .tracker { top: auto; bottom: 236px; right: 50%; transform: translateX(50%); }
+  .tracker ol .lbl { display: none; }
+  .readout { display: none; }
+  .prompt { bottom: 196px; font-size: 13px; }
+  .controls { grid-template-columns: 1fr 1fr; gap: 8px 14px; padding: 10px 14px 24px; }
+  .ctl .hint { display: none; }
+}
