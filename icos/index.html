@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Packaged chip inspection · KLA inspection explainers</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%276%27 y=%276%27 width=%2720%27 height=%2720%27 rx=%272%27 fill=%27none%27 stroke=%27%235fd3ff%27 stroke-width=%273%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2712%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <header class="story-title">
+      <div class="top"><a class="hub-link" href="../">← All</a><span id="chapter" class="chapter"></span></div>
+      <h1 id="step-title"></h1>
+      <p id="step-sub" class="sub"></p>
+    </header>
+
+    <nav id="tracker" class="tracker">
+      <ol></ol>
+      <div class="nav"><button class="back">← Back</button><button class="next">Next →</button></div>
+    </nav>
+
+    <aside class="readout">
+      <section data-step="0 3">
+        <h2>Throughput</h2>
+        <canvas id="cycle"></canvas>
+        <dl>
+          <dt>Units per hour</dt><dd id="r-uph" class="good"></dd>
+          <dt>3D sweep</dt><dd id="r-t3d"></dd>
+          <dt>Output</dt><dd id="r-out"></dd>
+        </dl>
+      </section>
+      <section data-step="1">
+        <h2>Ball heights vs seating plane</h2>
+        <canvas id="hmap"></canvas>
+        <dl>
+          <dt>Coplanarity</dt><dd id="r-copl"></dd>
+          <dt>Ball check</dt><dd id="r-balls"></dd>
+          <dt>Height noise σz</dt><dd id="r-sz"></dd>
+          <dt>Substrate visible</dt><dd id="r-vis"></dd>
+        </dl>
+      </section>
+      <section data-step="1">
+        <h2>Laser line across the probe row</h2>
+        <canvas id="profile"></canvas>
+      </section>
+      <section data-step="2">
+        <h2>Camera view of the defect</h2>
+        <canvas id="patch"></canvas>
+        <dl id="r-2d"></dl>
+      </section>
+      <section data-step="3">
+        <h2>AI binning</h2>
+        <canvas id="bins"></canvas>
+        <dl>
+          <dt>Overkill (good parts rejected)</dt><dd id="r-ok"></dd>
+          <dt>Escapes (bad parts shipped)</dt><dd id="r-esc"></dd>
+          <dt>This part</dt><dd id="r-part"></dd>
+        </dl>
+      </section>
+      <section>
+        <p class="fine" id="fine">KLA states: tray (T3) or tape (T7) output on one platform, 3D metrology and package visual inspection, SPECTRUM+ colour 2D, 5S side inspection, xCrack+ microcracks, up to four rows per cycle, AI deep-learning binning. How the 3D module measures (here laser-line triangulation), all timings, limits, contrasts and noise levels are <em class="assumed">[assumed]</em>.</p>
+      </section>
+    </aside>
+
+    <p id="prompt" class="prompt"></p>
+
+    <footer class="controls">
+      <div class="ctl" data-step="0 3">
+        <span class="name">Rows per cycle <em id="v-rows"></em></span>
+        <div class="seg" data-seg="rows"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div>
+        <span class="hint">KLA: up to four rows in one cycle</span>
+      </div>
+      <div class="ctl" data-step="0 3">
+        <span class="name">Output</span>
+        <div class="seg" data-seg="output"><button data-v="tape">Tape · T7</button><button data-v="tray">Tray · T3</button></div>
+        <span class="hint">same platform, reconfigurable</span>
+      </div>
+
+      <div class="ctl" data-step="1">
+        <span class="name">Ball pitch</span>
+        <div class="seg" data-seg="pitch"><button data-v="0.5">0.5</button><button data-v="0.65">0.65</button><button data-v="0.8">0.8</button><button data-v="1">1.0 mm</button></div>
+        <span class="hint">0.45 mm balls [assumed]</span>
+      </div>
+      <label class="ctl" data-step="1">
+        <span class="name">Package warpage <em id="v-warp"></em></span>
+        <input id="warp" type="range" min="-120" max="120" step="1" />
+        <span class="hint">− smile · + cry (corners)</span>
+      </label>
+      <div class="ctl" data-step="1">
+        <span class="name">Probe ball <em id="v-dsize"></em></span>
+        <div class="seg" data-seg="defect"><button data-v="none">OK</button><button data-v="small">Short</button><button data-v="missing">Missing</button><button data-v="extra">Extra</button><button data-v="offset">Offset</button></div>
+        <input id="dsize" type="range" min="0" max="200" step="1" />
+      </div>
+      <label class="ctl" data-step="1">
+        <span class="name">Triangulation angle <em id="v-angle"></em></span>
+        <input id="angle" type="range" min="10" max="60" step="1" />
+        <span class="hint">finer height ↔ balls hide the substrate</span>
+      </label>
+      <label class="ctl" data-step="1 2">
+        <span class="name">Pixel size <em id="v-pix"></em></span>
+        <input id="pix" type="range" min="4" max="40" step="1" />
+        <span class="hint">smaller = finer, but slower sweep</span>
+      </label>
+
+      <div class="ctl" data-step="2">
+        <span class="name">Defect</span>
+        <div class="seg" data-seg="kind"><button data-v="scratch">Scratch</button><button data-v="discolour">Discolour</button><button data-v="foreign">Foreign</button><button data-v="chip">Chip-out</button><button data-v="crack">Microcrack</button></div>
+      </div>
+      <div class="ctl" data-step="2">
+        <span class="name">Illumination</span>
+        <div class="seg" data-seg="illum"><button data-v="bf">Bright-field</button><button data-v="df">Dark-field</button><button data-v="both">Both rings</button></div>
+        <span class="seg"><button id="colour">Colour</button><button id="xcrack">xCrack+</button><button id="sideon">Side (5S)</button></span>
+      </div>
+
+      <div class="ctl" data-step="3">
+        <span class="name">Classifier</span>
+        <div class="seg" data-seg="classifier"><button data-v="rule">Rule-based</button><button data-v="dl">Deep learning</button></div>
+      </div>
+      <label class="ctl" data-step="3">
+        <span class="name">Reject cut <em id="v-cut"></em></span>
+        <input id="cut" type="range" min="0" max="5" step="0.05" />
+        <span class="hint">lower = safer, more good parts lost</span>
+      </label>
+    </footer>
+
+    <script type="module" src="/src/icos/main.js"></script>
+  </body>
+</html>

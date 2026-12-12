@@ -57,14 +57,15 @@ export function createViewer(container, { fov = 32, bg = 0x070b14 } = {}) {
   controls.addEventListener('start', () => { tween = null; });
   function flyTo(pos, target, seconds = 1.8) {
     tween = {
-      t: 0, dur: seconds,
+      start: performance.now(), dur: seconds,
       p0: camera.position.clone(), p1: new THREE.Vector3(...pos),
       q0: controls.target.clone(), q1: new THREE.Vector3(...target),
     };
   }
   function update(dt) {
     if (tween) {
-      tween.t = Math.min(1, tween.t + dt / tween.dur);
+      // wall-clock progress, so slow frames (or a background tab) do not stretch the move
+      tween.t = Math.min(1, (performance.now() - tween.start) / 1000 / tween.dur);
       const e = tween.t < 0.5 ? 4 * tween.t ** 3 : 1 - (-2 * tween.t + 2) ** 3 / 2;
       camera.position.lerpVectors(tween.p0, tween.p1, e);
       controls.target.lerpVectors(tween.q0, tween.q1, e);
