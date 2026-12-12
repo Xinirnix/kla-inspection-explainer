@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wafer-to-wafer bonding metrology (PWG5 XT, irArcher 007) · KLA inspection explainers</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%276%27 y=%276%27 width=%2720%27 height=%2720%27 rx=%272%27 fill=%27none%27 stroke=%27%235fd3ff%27 stroke-width=%273%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2712%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <header class="story-title">
+      <div class="top"><a class="hub-link" href="../">← All</a><span id="chapter" class="chapter"></span></div>
+      <h1 id="step-title"></h1>
+      <p id="step-sub" class="sub"></p>
+    </header>
+
+    <nav id="tracker" class="tracker">
+      <ol></ol>
+      <div class="nav"><button class="back">← Back</button><button class="next">Next →</button></div>
+    </nav>
+
+    <aside class="readout">
+      <section data-step="0">
+        <h2>Bottom pads (copper) and top pads (outline)</h2>
+        <canvas id="pads"></canvas>
+        <canvas id="mmap"></canvas>
+        <dl>
+          <dt>Run-out (from step 2)</dt><dd id="r-runout"></dd>
+          <dt>Pad overlap, centre</dt><dd id="r-ovc"></dd>
+          <dt>Pad overlap, edge</dt><dd id="r-ove"></dd>
+          <dt>Misalignment at the edge</dt><dd id="r-edge"></dd>
+        </dl>
+      </section>
+      <section data-step="1">
+        <h2>Shape before bonding</h2>
+        <canvas id="bows"></canvas>
+        <dl>
+          <dt>Top wafer bow</dt><dd id="r-bowt"></dd>
+          <dt>Bottom wafer bow</dt><dd id="r-bowb"></dd>
+          <dt>Run-out</dt><dd id="r-ro"></dd>
+          <dt>At the wafer edge</dt><dd id="r-roedge"></dd>
+        </dl>
+      </section>
+      <section data-step="2">
+        <h2>Overlay mark through the silicon</h2>
+        <canvas id="irs"></canvas>
+        <dl>
+          <dt>Light through, down and back</dt><dd id="r-T"></dd>
+          <dt>Optical blur (0.61 λ/NA)</dt><dd id="r-blur"></dd>
+          <dt>Overlay precision (3σ)</dt><dd id="r-iprec"></dd>
+          <dt>Best λ here</dt><dd id="r-ibest"></dd>
+        </dl>
+      </section>
+      <section data-step="3">
+        <h2>Void from one particle</h2>
+        <canvas id="vmap"></canvas>
+        <dl>
+          <dt>Void diameter</dt><dd id="r-vd"></dd>
+          <dt>Void vs particle size</dt><dd id="r-vx"></dd>
+          <dt>10 mm dies lost</dt><dd id="r-dies"></dd>
+          <dt>Seen in the thickness map</dt><dd id="r-seen"></dd>
+        </dl>
+      </section>
+      <section>
+        <p class="fine">KLA states: PWG5™ with XT option measures full-wafer dense shape, flatness and dual-sided nanotopography of extra-thick wafers for W2W bonding: pre-bonding incoming shape, post-bonding shape engineering, post-bonding large void detection, bonding chuck hotspot detection and tool monitoring. irArcher® 007 measures W2W overlay with SWIR illumination through the substrate on pre-grind bonded wafers, with a fast focus system and handling of high-bow bonded wafers. The bonder is shown for context and is not a KLA tool. Stoney’s equation, the bonded-plate run-out (t/2)·Δκ and the Tong–Gösele void radius are textbook physics; pad sizes, film thickness, the feed-forward efficiency, camera, NA, photon budget, surface energies and map noise are <em class="assumed">[assumed]</em>.</p>
+      </section>
+    </aside>
+
+    <p id="prompt" class="prompt"></p>
+
+    <footer class="controls">
+      <label class="ctl" data-step="0">
+        <span class="name">Pad pitch <em id="v-pitch"></em></span>
+        <input id="pitch" type="range" min="0.4" max="10" step="0.1" />
+      </label>
+      <label class="ctl" data-step="0">
+        <span class="name">Shift <em id="v-shift"></em></span>
+        <input id="shift" type="range" min="0" max="300" step="1" />
+      </label>
+      <label class="ctl" data-step="0">
+        <span class="name">Rotation <em id="v-rot"></em></span>
+        <input id="rot" type="range" min="0" max="1.5" step="0.01" />
+      </label>
+      <label class="ctl" data-step="1">
+        <span class="name">Film stress, top wafer <em id="v-sTop"></em></span>
+        <input id="sTop" type="range" min="-500" max="500" step="5" />
+      </label>
+      <label class="ctl" data-step="1">
+        <span class="name">Film stress, bottom wafer <em id="v-sBot"></em></span>
+        <input id="sBot" type="range" min="-500" max="500" step="5" />
+      </label>
+      <div class="ctl" data-step="0 1">
+        <span class="name">Feed-forward from PWG</span>
+        <div class="seg" data-seg="ff"><button data-v="off">Off</button><button data-v="on">On</button></div>
+      </div>
+      <label class="ctl" data-step="2">
+        <span class="name">Wavelength <em id="v-lnm"></em></span>
+        <input id="lnm" type="range" min="900" max="1700" step="5" />
+        <button id="opt" class="mini">Best λ</button>
+      </label>
+      <label class="ctl" data-step="2">
+        <span class="name">Silicon above the mark <em id="v-tsi"></em></span>
+        <input id="tsi" type="range" min="50" max="775" step="5" />
+        <span class="hint">top wafer: 775 µm before grinding</span>
+      </label>
+      <div class="ctl" data-step="2">
+        <span class="name">Substrate doping</span>
+        <div class="seg" data-seg="dop"><button data-v="1e15">Light</button><button data-v="1e19">Heavy</button></div>
+      </div>
+      <label class="ctl" data-step="3">
+        <span class="name">Particle height <em id="v-hUm"></em></span>
+        <input id="hUm" type="range" min="0" max="1000" step="1" />
+      </label>
+      <label class="ctl" data-step="3">
+        <span class="name">Bond strength <em id="v-gamma"></em></span>
+        <input id="gamma" type="range" min="0.1" max="3" step="0.1" />
+      </label>
+    </footer>
+
+    <script type="module" src="/src/bonding/main.js"></script>
+    <script type="module" src="/src/shared/kla-media.js"></script>
+  </body>
+</html>
