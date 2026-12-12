@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Glossary of wafer and chip inspection terms · KLA inspection explainers</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%276%27 y=%276%27 width=%2720%27 height=%2720%27 rx=%272%27 fill=%27none%27 stroke=%27%235fd3ff%27 stroke-width=%273%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2712%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <main class="gl">
+      <header>
+        <div class="top"><a class="hub-link" href="../">← All</a><span class="chapter">Glossary</span></div>
+        <h1>Glossary of wafer and chip inspection terms</h1>
+        <p class="lede">Short definitions of the terms used across these explainers, each with a link to the page where you can try it with a live model.</p>
+        <input id="q" class="q" type="search" placeholder="Filter terms…" aria-label="Filter terms" />
+      </header>
+      <dl class="terms" id="terms">
+        <div class="term" id="adi--after-develop-inspection"><dt>ADI (after-develop inspection)</dt><dd>Inspecting the resist pattern right after lithography and develop, while a bad wafer can still be stripped and re-exposed. <a href="../voyager/">Try it: Voyager →</a></dd></div>
+        <div class="term" id="backscattered-electrons--bse"><dt>Backscattered electrons (BSE)</dt><dd>Beam electrons that bounce back out of the sample with high energy. They carry material contrast and can escape from deep holes. <a href="../esl10/">Try it: eSL10 →</a></dd></div>
+        <div class="term" id="bevel-and-apex"><dt>Bevel and apex</dt><dd>The rounded wafer edge: top bevel, apex and bottom bevel. Chips here can grow into cracks. <a href="../circl/">Try it: CIRCL →</a></dd></div>
+        <div class="term" id="bow--warp"><dt>Bow (warp)</dt><dd>How far a wafer departs from flat. Thinned and bonded wafers can bow hundreds of microns. <a href="../kronos/">Try it: Kronos →</a></dd></div>
+        <div class="term" id="bright-field"><dt>Bright-field</dt><dd>Imaging with the light reflected straight back into the lens. Sees pattern and contrast; the background is bright. <a href="../bbp/">Try it: 39xx / 29xx →</a></dd></div>
+        <div class="term" id="broadband-plasma"><dt>Broadband plasma</dt><dd>A laser-sustained plasma that glows from deep UV to visible, so the inspector can pick the best wavelength band per layer. <a href="../bbp/">Try it: 39xx / 29xx →</a></dd></div>
+        <div class="term" id="care-area"><dt>Care area</dt><dd>The part of a die that is actually inspected. Leaving out dummy fill and logos removes harmless noise. <a href="../kronos/">Try it: Kronos →</a></dd></div>
+        <div class="term" id="coplanarity"><dt>Coplanarity</dt><dd>How far the lowest solder ball sits above the plane the package rests on. Too much and a ball does not touch the board. <a href="../icos/">Try it: ICOS →</a></dd></div>
+        <div class="term" id="critical-dimension--cd"><dt>Critical dimension (CD)</dt><dd>The width of the smallest printed feature, such as a line or a hole. Measured, not inspected. <a href="../journey/">Try it: Wafer journey →</a></dd></div>
+        <div class="term" id="dark-field"><dt>Dark-field</dt><dd>Imaging only the light scattered away from the mirror direction. A flat surface looks dark and a defect lights up. <a href="../surfscan/">Try it: Surfscan →</a></dd></div>
+        <div class="term" id="defect-of-interest--doi"><dt>Defect of interest (DOI)</dt><dd>A defect that matters for yield or reliability, as opposed to nuisance. <a href="../voyager/">Try it: Voyager →</a></dd></div>
+        <div class="term" id="depth-of-focus--dof"><dt>Depth of focus (DOF)</dt><dd>The height range that stays sharp, about λ/NA². High-resolution optics have very little of it. <a href="../kronos/">Try it: Kronos →</a></dd></div>
+        <div class="term" id="die-to-die-comparison"><dt>Die-to-die comparison</dt><dd>Subtracting the image of a neighbouring identical die. What remains is the defect plus noise. <a href="../bbp/">Try it: 39xx / 29xx →</a></dd></div>
+        <div class="term" id="diffraction-order"><dt>Diffraction order</dt><dd>A repeating pattern sends light only into a few sharp directions, given by sin θ = sin θᵢ + mλ/p. <a href="../voyager/">Try it: Voyager →</a></dd></div>
+        <div class="term" id="electron-range"><dt>Electron range</dt><dd>How deep beam electrons travel into the sample. It grows steeply with landing energy (Kanaya–Okayama). <a href="../esl10/">Try it: eSL10 →</a></dd></div>
+        <div class="term" id="escape"><dt>Escape</dt><dd>A real defect that inspection misses and ships. <a href="../kronos/">Try it: Kronos →</a></dd></div>
+        <div class="term" id="excursion"><dt>Excursion</dt><dd>A sudden rise in defects because a process tool went wrong. The sooner it is found, the fewer wafers are lost. <a href="../journey/">Try it: Wafer journey →</a></dd></div>
+        <div class="term" id="fourier-plane-filter"><dt>Fourier-plane filter</dt><dd>A mask in the pupil of the collection optics that blocks the pattern&#x27;s diffraction orders and lets random defect light through. <a href="../voyager/">Try it: Voyager →</a></dd></div>
+        <div class="term" id="fracture-toughness"><dt>Fracture toughness</dt><dd>How much crack-tip stress a material takes before a crack runs. Silicon: under 1 MPa√m. <a href="../circl/">Try it: CIRCL →</a></dd></div>
+        <div class="term" id="haze"><dt>Haze</dt><dd>The faint background light scattered by surface roughness. It hides the smallest particles. <a href="../surfscan/">Try it: Surfscan →</a></dd></div>
+        <div class="term" id="hotspot"><dt>Hotspot</dt><dd>A location in the design known to be at risk of failing to print. Slow, sensitive tools inspect just these. <a href="../esl10/">Try it: eSL10 →</a></dd></div>
+        <div class="term" id="interaction-volume"><dt>Interaction volume</dt><dd>The pear-shaped region in which beam electrons scatter inside the sample. <a href="../esl10/">Try it: eSL10 →</a></dd></div>
+        <div class="term" id="landing-energy"><dt>Landing energy</dt><dd>The energy of beam electrons when they hit the wafer. Higher energy reaches deeper. <a href="../esl10/">Try it: eSL10 →</a></dd></div>
+        <div class="term" id="laser-triangulation"><dt>Laser triangulation</dt><dd>Measuring height by where a laser line lands on a camera seen from an angle. <a href="../icos/">Try it: ICOS →</a></dd></div>
+        <div class="term" id="line-edge-roughness--ler"><dt>Line-edge roughness (LER)</dt><dd>Random wiggle of a line&#x27;s edges. It differs die to die and adds noise to die-to-die comparison. <a href="../bbp/">Try it: 39xx / 29xx →</a></dd></div>
+        <div class="term" id="nuisance"><dt>Nuisance</dt><dd>A real but harmless signal, such as pattern noise or roughness, that the inspector flags anyway. <a href="../voyager/">Try it: Voyager →</a></dd></div>
+        <div class="term" id="numerical-aperture--na"><dt>Numerical aperture (NA)</dt><dd>The sine of the widest angle a lens collects. Higher NA gives finer resolution but less depth of focus. <a href="../bbp/">Try it: 39xx / 29xx →</a></dd></div>
+        <div class="term" id="overkill"><dt>Overkill</dt><dd>A good part rejected because nuisance looked like a defect. <a href="../icos/">Try it: ICOS →</a></dd></div>
+        <div class="term" id="overlay"><dt>Overlay</dt><dd>How well one patterned layer lines up with the layer below it. <a href="../journey/">Try it: Wafer journey →</a></dd></div>
+        <div class="term" id="pareto"><dt>Pareto</dt><dd>Defect types ranked by count, so engineers fix the biggest one first. <a href="../esl10/">Try it: eSL10 →</a></dd></div>
+        <div class="term" id="quantum-efficiency--qe"><dt>Quantum efficiency (QE)</dt><dd>The share of photons that a sensor turns into signal. <a href="../voyager/">Try it: Voyager →</a></dd></div>
+        <div class="term" id="rayleigh-scattering"><dt>Rayleigh scattering</dt><dd>Light scattered by particles much smaller than the wavelength. It falls with the sixth power of size. <a href="../surfscan/">Try it: Surfscan →</a></dd></div>
+        <div class="term" id="rdl--redistribution-layer"><dt>RDL (redistribution layer)</dt><dd>Copper wiring on a packaging wafer that fans connections out to bumps or other chips. <a href="../kronos/">Try it: Kronos →</a></dd></div>
+        <div class="term" id="review"><dt>Review</dt><dd>Revisiting flagged defects with a sharper (often e-beam) tool to see and classify them. <a href="../esl10/">Try it: eSL10 →</a></dd></div>
+        <div class="term" id="secondary-electrons--se"><dt>Secondary electrons (SE)</dt><dd>Low-energy electrons knocked out near the surface. They show surface detail but cannot climb out of deep holes. <a href="../esl10/">Try it: eSL10 →</a></dd></div>
+        <div class="term" id="signal-to-noise-ratio--snr"><dt>Signal-to-noise ratio (SNR)</dt><dd>Defect signal divided by noise. Here a defect is caught when SNR ≥ 5. <a href="../compare/">Try it: Comparison →</a></dd></div>
+        <div class="term" id="tsv--through-silicon-via"><dt>TSV (through-silicon via)</dt><dd>A copper-filled hole straight through a thinned die, used to stack chips. <a href="../kronos/">Try it: Kronos →</a></dd></div>
+        <div class="term" id="wafers-per-hour--wph"><dt>Wafers per hour (WPH)</dt><dd>Throughput of a wafer tool. Packaged-chip tools count units per hour (UPH). <a href="../compare/">Try it: Comparison →</a></dd></div>
+        <div class="term" id="yield"><dt>Yield</dt><dd>Share of good dies. A simple model is Y = exp(−D·A), with defect density D and die area A. <a href="../journey/">Try it: Wafer journey →</a></dd></div>
+      </dl>
+    </main>
+    <script type="module" src="/src/glossary/main.js"></script>
+  </body>
+</html>

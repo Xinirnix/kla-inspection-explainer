@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>From bare wafer to packaged chip: where KLA tools inspect · KLA inspection explainers</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%276%27 y=%276%27 width=%2720%27 height=%2720%27 rx=%272%27 fill=%27none%27 stroke=%27%235fd3ff%27 stroke-width=%273%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2712%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <main class="jr">
+      <header>
+        <div class="top"><a class="hub-link" href="../">← All</a><span class="chapter">Wafer journey</span></div>
+        <h1>From bare wafer to packaged chip: where each tool looks</h1>
+        <p class="lede">A chip passes hundreds of process steps over two to three months. Here is a simplified flow with the KLA tool that watches each step. Pick a step to see the chip in cross-section. Then break a process tool and see how much it costs to find the problem late: every wafer that passes the faulty tool before anyone notices is lost.</p>
+      </header>
+      <section class="flow" id="flow"></section>
+      <section class="grid">
+        <div class="panel">
+          <h2 id="x-title">Cross-section</h2>
+          <canvas id="xsec"></canvas>
+          <ul class="tools" id="tools"></ul>
+        </div>
+        <div class="panel">
+          <h2>A tool goes bad at <span id="bad-label"></span></h2>
+          <label class="ctl">
+            <span class="name">Lots inspected <em id="v-sample"></em></span>
+            <input id="sample" type="range" min="5" max="100" step="5" />
+          </label>
+          <label class="ctl">
+            <span class="name">Faulty tool runs <em id="v-rate"></em></span>
+            <input id="rate" type="range" min="5" max="60" step="1" />
+          </label>
+          <canvas id="cost"></canvas>
+          <dl class="res">
+            <dt>Found at</dt><dd id="r-det"></dd>
+            <dt>Time to notice</dt><dd id="r-time"></dd>
+            <dt>Wafers exposed</dt><dd id="r-waf"></dd>
+            <dt>Scrap value</dt><dd id="r-cost"></dd>
+            <dt>Line yield (1 cm² die)</dt><dd id="r-yield"></dd>
+          </dl>
+          <p class="fine">Tick <b>inspect</b> on a step to put a tool there, and click a step's name to break the tool at that step. Cycle times, wafer values, tool rates, the 4-hour review and the 40 % defect reduction from inspecting are <em class="assumed">[assumed]</em> round numbers; real flows have many more steps and loops. Yield model: Y = exp(−D·A).</p>
+        </div>
+      </section>
+      <p class="more">Words you don't know? See the <a href="../glossary/">glossary</a>.</p>
+    </main>
+    <script type="module" src="/src/journey/main.js"></script>
+  </body>
+</html>

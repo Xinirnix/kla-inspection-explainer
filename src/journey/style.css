@@ -1,0 +1,27 @@
+@import '../compare/style.css';
+.jr { max-width: 1240px; margin: 0 auto; padding: 28px 24px 24px; }
+.jr .top { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+.jr h1 { margin: 0 0 10px; font-size: clamp(22px, 3vw, 32px); font-weight: 600; line-height: 1.2; }
+.jr .lede { margin: 0 0 20px; max-width: 860px; color: #c3c9d3; line-height: 1.55; font-size: 15px; }
+.flow { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 6px; margin-bottom: 18px; }
+.step { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; min-width: 0; }
+.step.sel { border-color: rgba(95, 211, 255, 0.7); }
+.step.bad { box-shadow: inset 0 0 0 1px #ff6b8a; }
+.step.det { box-shadow: inset 0 0 0 2px #6dffb0; }
+.step button.name { text-align: left; padding: 0; border: 0; font: 600 12px var(--sans); line-height: 1.25; color: var(--text); background: none; }
+.step .n { font: 10px var(--mono); color: var(--muted); }
+.step label { font: 10.5px var(--mono); color: var(--muted); display: flex; gap: 4px; align-items: center; margin-top: auto; }
+.step .flag { font: 10px var(--mono); color: #ff6b8a; }
+.grid { grid-template-columns: 1fr 1fr; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.panel h2 { margin: 0; font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.panel canvas { width: 100%; height: auto; display: block; }
+.tools { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+.tools a { color: var(--cool); }
+.tools span { color: var(--muted); }
+.res { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font: 12px var(--mono); }
+.res dt { color: var(--muted); } .res dd { margin: 0; text-align: right; }
+.res .bad { color: #ff6b8a; } .res .good { color: #6dffb0; }
+.more { margin-top: 18px; color: var(--muted); font-size: 14px; } .more a { color: var(--cool); }
+@media (max-width: 1000px) { .flow { grid-template-columns: repeat(4, 1fr); } .grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .flow { grid-template-columns: repeat(2, 1fr); } }
