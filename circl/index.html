@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>All-surface cluster (CIRCL) · KLA inspection explainers</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%276%27 y=%276%27 width=%2720%27 height=%2720%27 rx=%272%27 fill=%27none%27 stroke=%27%235fd3ff%27 stroke-width=%273%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2712%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <header class="story-title">
+      <div class="top"><a class="hub-link" href="../">← All</a><span id="chapter" class="chapter"></span></div>
+      <h1 id="step-title"></h1>
+      <p id="step-sub" class="sub"></p>
+    </header>
+
+    <nav id="tracker" class="tracker">
+      <ol></ol>
+      <div class="nav"><button class="back">← Back</button><button class="next">Next →</button></div>
+    </nav>
+
+    <aside class="readout">
+      <section data-step="1">
+        <h2>Wafer edge · cross-section</h2>
+        <canvas id="bevel"></canvas>
+        <dl>
+          <dt>Critical chip depth</dt><dd id="r-acrit"></dd>
+          <dt>This chip</dt><dd id="r-break"></dd>
+          <dt>Edge inspection</dt><dd id="r-eseen"></dd>
+        </dl>
+      </section>
+      <section data-step="2">
+        <h2>Wafer on the scanner chuck</h2>
+        <canvas id="tent"></canvas>
+        <dl>
+          <dt>Bump radius</dt><dd id="r-a"></dd>
+          <dt>Area out of focus</dt><dd id="r-area"></dd>
+          <dt>Dies hit (100 mm² die)</dt><dd id="r-dies"></dd>
+          <dt>Backside inspection</dt><dd id="r-bseen"></dd>
+        </dl>
+      </section>
+      <section data-step="3">
+        <h2>25 wafers through the cluster</h2>
+        <canvas id="gantt"></canvas>
+        <dl>
+          <dt>Wafers / hour</dt><dd id="r-wph"></dd>
+          <dt>Bottleneck</dt><dd id="r-bn"></dd>
+          <dt>Wafers sent to review</dt><dd id="r-rev"></dd>
+          <dt>Dirty wafers not reviewed</dt><dd id="r-miss"></dd>
+        </dl>
+      </section>
+      <section>
+        <p class="fine">KLA states: the CIRCL9 cluster has four modules (front-side defect inspection; edge defect inspection, profile, metrology and review; backside inspection and review; optical review and classification of front-side defects), collects data in parallel at high throughput, and uses DirectedSampling™ so one measurement triggers others. Module times, detection limits, process stress, chuck vacuum, depths of focus and die size are <em class="assumed">[assumed]</em>. Edge: K = 1.12 σ √(πa) against silicon's toughness. Backside: the wafer is a clamped plate pressed onto the particle by vacuum, h = q a⁴ / 64D.</p>
+      </section>
+    </aside>
+
+    <p id="prompt" class="prompt"></p>
+
+    <footer class="controls">
+      <label class="ctl" data-step="1">
+        <span class="name">Edge chip depth <em id="v-chip"></em></span>
+        <input id="chip" type="range" min="2" max="150" step="1" />
+      </label>
+      <label class="ctl" data-step="1">
+        <span class="name">Process stress <em id="v-stress"></em></span>
+        <input id="stress" type="range" min="10" max="200" step="5" />
+        <span class="hint">e.g. film stress, rapid heating [assumed]</span>
+      </label>
+      <label class="ctl" data-step="2">
+        <span class="name">Backside particle <em id="v-h"></em></span>
+        <input id="h" type="range" min="0" max="1000" step="1" />
+      </label>
+      <label class="ctl" data-step="2">
+        <span class="name">Chuck vacuum <em id="v-vac"></em></span>
+        <input id="vac" type="range" min="20" max="90" step="1" />
+      </label>
+      <div class="ctl" data-step="2">
+        <span class="name">Litho layer</span>
+        <div class="seg" data-seg="dof"><button data-v="80">EUV · DOF 80 nm</button><button data-v="200">ArF immersion · 200 nm</button><button data-v="500">i-line · 500 nm</button></div>
+      </div>
+      <div class="ctl" data-step="3">
+        <span class="name">Layout</span>
+        <div class="seg" data-seg="parallel"><button data-v="off">Separate tools</button><button data-v="on">Cluster, in parallel</button></div>
+      </div>
+      <div class="ctl" data-step="3">
+        <span class="name">Review</span>
+        <div class="seg" data-seg="directed"><button data-v="off">Every wafer</button><button data-v="on">DirectedSampling</button></div>
+      </div>
+      <label class="ctl" data-step="3">
+        <span class="name">Trigger: front-side defects ≥ <em id="v-trig"></em></span>
+        <input id="trig" type="range" min="1" max="30" step="1" />
+      </label>
+    </footer>
+
+    <script type="module" src="/src/circl/main.js"></script>
+  </body>
+</html>
