@@ -1,0 +1,3 @@
+@import '../shared/base.css';
+.mini { margin-top: 4px; align-self: flex-start; font-size: 11px; padding: 3px 8px; }
+#isweep { margin-top: 8px; }

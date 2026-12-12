@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Overlay metrology (Archer 800, ATL100) · KLA inspection explainers</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%276%27 y=%276%27 width=%2720%27 height=%2720%27 rx=%272%27 fill=%27none%27 stroke=%27%235fd3ff%27 stroke-width=%273%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2712%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <header class="story-title">
+      <div class="top"><a class="hub-link" href="../">← All</a><span id="chapter" class="chapter"></span></div>
+      <h1 id="step-title"></h1>
+      <p id="step-sub" class="sub"></p>
+    </header>
+
+    <nav id="tracker" class="tracker">
+      <ol></ol>
+      <div class="nav"><button class="back">← Back</button><button class="next">Next →</button></div>
+    </nav>
+
+    <aside class="readout">
+      <section data-step="0">
+        <h2>Via landing on the layer below</h2>
+        <canvas id="via"></canvas>
+        <dl>
+          <dt>Via on its line</dt><dd id="r-area"></dd>
+          <dt>Gap to the neighbour</dt><dd id="r-gap"></dd>
+          <dt>Result</dt><dd id="r-via"></dd>
+        </dl>
+      </section>
+      <section data-step="1">
+        <h2>Overlay target in the microscope</h2>
+        <canvas id="target"></canvas>
+        <canvas id="isweep"></canvas>
+        <dl>
+          <dt>Buried grating contrast</dt><dd id="r-cb"></dd>
+          <dt>Precision (3σ)</dt><dd id="r-prec"></dd>
+          <dt>Target asymmetry error</dt><dd id="r-inacc"></dd>
+          <dt>Total error</dt><dd id="r-tmu"></dd>
+          <dt>Best λ for this layer</dt><dd id="r-best"></dd>
+        </dl>
+      </section>
+      <section data-step="2">
+        <h2>Signal and error vs laser wavelength</h2>
+        <canvas id="ssweep"></canvas>
+        <dl>
+          <dt>Laser in use</dt><dd id="r-lused"></dd>
+          <dt>Sensitivity K</dt><dd id="r-K"></dd>
+          <dt>Overlay error here</dt><dd id="r-serr"></dd>
+          <dt>Precision (3σ)</dt><dd id="r-sprec"></dd>
+          <dt>Error on nominal stack</dt><dd id="r-scen"></dd>
+        </dl>
+      </section>
+      <section data-step="3">
+        <h2>Overlay map · one vector per field</h2>
+        <canvas id="map"></canvas>
+        <dl>
+          <dt>Before correction (|m|+3σ)</dt><dd id="r-raw"></dd>
+          <dt>After correction</dt><dd id="r-res"></dd>
+          <dt>Wafers / hour</dt><dd id="r-wph"></dd>
+          <dt>Via from step 1 at that error</dt><dd id="r-vres"></dd>
+        </dl>
+      </section>
+      <section>
+        <p class="fine">KLA states: Archer™ 800 is imaging-based overlay with wavelength tunability and optimisation per layer at nanometre-level resolution, increased sampling for high-order scanner corrections, and rAIM® targets for better target-to-device correlation. ATL100™ is scatterometry-based overlay for ≤7 nm nodes with a tunable laser of 1 nm resolution and real-time Homing™ that keeps accuracy under process variation. The two are separate tools; the scene shows both heads on one stage. Line and via sizes, film optics, noise, target pitch and bias, the wafer signature, the Homing rule and measurement times are <em class="assumed">[assumed]</em>. Scatterometry uses OV = d·(A₊+A₋)/(A₊−A₋).</p>
+      </section>
+    </aside>
+
+    <p id="prompt" class="prompt"></p>
+
+    <footer class="controls">
+      <label class="ctl" data-step="0">
+        <span class="name">Overlay error <em id="v-ov"></em></span>
+        <input id="ov" type="range" min="0" max="20" step="0.1" />
+      </label>
+      <label class="ctl" data-step="1">
+        <span class="name">Wavelength <em id="v-lnm"></em></span>
+        <input id="lnm" type="range" min="400" max="950" step="1" />
+        <button id="opt" class="mini">Optimise λ</button>
+      </label>
+      <label class="ctl" data-step="1">
+        <span class="name">Film over the buried grating <em id="v-film"></em></span>
+        <input id="film" type="range" min="100" max="1500" step="10" />
+      </label>
+      <div class="ctl" data-step="1">
+        <span class="name">Hard mask</span>
+        <div class="seg" data-seg="absorber"><button data-v="off">Transparent</button><button data-v="on">Absorbing (carbon)</button></div>
+      </div>
+      <label class="ctl" data-step="1">
+        <span class="name">Target asymmetry <em id="v-asym"></em></span>
+        <input id="asym" type="range" min="0" max="3" step="0.1" />
+      </label>
+      <label class="ctl" data-step="2">
+        <span class="name">Laser wavelength (recipe) <em id="v-laser"></em></span>
+        <input id="laser" type="range" min="450" max="900" step="1" />
+      </label>
+      <label class="ctl" data-step="2">
+        <span class="name">Stack drift <em id="v-drift"></em></span>
+        <input id="drift" type="range" min="-60" max="60" step="1" />
+        <span class="hint">film thickness across wafers and lots</span>
+      </label>
+      <label class="ctl" data-step="2">
+        <span class="name">Process asymmetry <em id="v-pasym"></em></span>
+        <input id="pasym" type="range" min="0" max="3" step="0.1" />
+      </label>
+      <div class="ctl" data-step="2">
+        <span class="name">Homing</span>
+        <div class="seg" data-seg="homing"><button data-v="off">Off</button><button data-v="on">On</button></div>
+      </div>
+      <label class="ctl" data-step="3">
+        <span class="name">Fields measured <em id="v-n"></em></span>
+        <input id="n" type="range" min="6" max="86" step="1" />
+      </label>
+      <div class="ctl" data-step="3">
+        <span class="name">Correction model</span>
+        <div class="seg" data-seg="model"><button data-v="linear">Linear (6 terms)</button><button data-v="third">3rd order (20 terms)</button></div>
+      </div>
+      <label class="ctl" data-step="3">
+        <span class="name">Tool precision (3σ) <em id="v-prec"></em></span>
+        <input id="prec" type="range" min="0.1" max="2" step="0.05" />
+      </label>
+    </footer>
+
+    <script type="module" src="/src/overlay/main.js"></script>
+    <script type="module" src="/src/shared/kla-media.js"></script>
+  </body>
+</html>
