@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Patterned wafer inspection (broadband plasma) · KLA inspection explainers</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%276%27 y=%276%27 width=%2720%27 height=%2720%27 rx=%272%27 fill=%27none%27 stroke=%27%235fd3ff%27 stroke-width=%273%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2712%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app"></div>
+  <body>
+    <div id="app"></div>
+
+    <header class="story-title">
+      <div class="top"><a class="hub-link" href="../">← All</a><span id="chapter" class="chapter"></span></div>
+      <h1 id="step-title"></h1>
+      <p id="step-sub" class="sub"></p>
+    </header>
+
+    <nav id="tracker" class="tracker">
+      <ol></ol>
+      <div class="nav"><button class="back">← Back</button><button class="next">Next →</button></div>
+    </nav>
+
+    <section id="compare" class="compare" data-step="2">
+      <div><canvas id="c-test"></canvas></div>
+      <div><canvas id="c-ref"></canvas></div>
+      <div><canvas id="c-diff"></canvas></div>
+      <p class="verdict" id="c-verdict"></p>
+    </section>
+
+    <aside class="readout">
+      <section data-step="0 1 2">
+        <h2>What the sensor sees · reference die</h2>
+        <canvas id="profile"></canvas>
+        <dl>
+          <dt>Wavelength band</dt><dd id="r-band"></dd>
+          <dt>Optical spot (1σ)</dt><dd id="r-spot"></dd>
+          <dt>Line/space contrast</dt><dd id="r-contrast"></dd>
+        </dl>
+      </section>
+      <section data-step="2">
+        <h2>Defect signal</h2>
+        <dl>
+          <dt>Defect SNR</dt><dd id="r-snr"></dd>
+          <dt>Photons per pixel</dt><dd id="r-ph"></dd>
+          <dt>Threshold</dt><dd id="r-thr"></dd>
+        </dl>
+      </section>
+      <section data-step="3">
+        <h2>Whole wafer</h2>
+        <canvas id="wmap"></canvas>
+        <dl>
+          <dt>Scan time</dt><dd id="r-T"></dd>
+          <dt>Wafers / hour</dt><dd id="r-wph"></dd>
+          <dt>Real defects caught</dt><dd id="r-found"></dd>
+          <dt>Nuisance hits (noise)</dt><dd id="r-nuis"></dd>
+        </dl>
+      </section>
+      <section>
+        <p class="fine">KLA states: broadband plasma illumination, SR-DUV wavelength bands (3935 / 3920 EP), low-noise sensors, ≤5 nm logic and leading-edge memory, Super•Pixel mode (29xx), DualSENS link to e-beam review. Band centres, NA, pixel rate, photon budget, edge roughness, layer reflectances and the detection algorithm are <em class="assumed">[assumed]</em>. Imaging is modelled as incoherent bright-field with a Gaussian spot of σ = 0.21 λ/NA.</p>
+      </section>
+    </aside>
+
+    <p id="prompt" class="prompt"></p>
+
+    <footer class="controls">
+      <div class="ctl" data-step="0 1 2 3">
+        <span class="name">Layer</span>
+        <div class="seg" data-seg="layer"><button data-v="metal">Metal</button><button data-v="poly">Poly-Si</button><button data-v="resist">EUV resist</button></div>
+      </div>
+      <div class="ctl" data-step="1 2">
+        <span class="name">Wavelength band <em id="v-band"></em></span>
+        <div class="seg" data-seg="band"><button data-v="205">SR-DUV</button><button data-v="245">DUV</button><button data-v="290">DUV+</button><button data-v="350">UV</button><button data-v="420">Visible</button></div>
+        <span class="hint">band centres [assumed]</span>
+      </div>
+      <label class="ctl" data-step="1 2">
+        <span class="name">Objective NA <em id="v-na"></em></span>
+        <input id="na" type="range" min="0.5" max="0.95" step="0.01" />
+      </label>
+      <label class="ctl" data-step="2">
+        <span class="name">Line pitch <em id="v-pitch"></em></span>
+        <input id="pitch" type="range" min="30" max="160" step="2" />
+      </label>
+      <div class="ctl" data-step="2 3">
+        <span class="name">Defect <em id="v-size"></em></span>
+        <div class="seg" data-seg="defect"><button data-v="bridge">Bridge</button><button data-v="break">Break</button><button data-v="particle">Particle</button></div>
+        <input id="size" type="range" min="4" max="80" step="1" />
+      </div>
+      <label class="ctl" data-step="2 3">
+        <span class="name">Pixel size <em id="v-pix"></em></span>
+        <input id="pix" type="range" min="15" max="100" step="5" />
+      </label>
+      <label class="ctl" data-step="3">
+        <span class="name">Scan time per wafer <em id="v-scan"></em></span>
+        <input id="scan" type="range" min="0" max="1000" step="1" />
+        <span class="hint" id="h-scan"></span>
+      </label>
+      <label class="ctl" data-step="2 3">
+        <span class="name">Threshold <em id="v-thr"></em></span>
+        <input id="thr" type="range" min="4" max="9" step="0.1" />
+        <span class="hint">σ of die-to-die noise</span>
+      </label>
+    </footer>
+
+    <script type="module" src="/src/bbp/main.js"></script>
+  </body>
+</html>

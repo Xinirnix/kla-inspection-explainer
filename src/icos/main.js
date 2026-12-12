@@ -54,6 +54,7 @@ V.scene.fog.near = 260; V.scene.fog.far = 700;
 Object.assign(V.key.shadow.camera, { left: -110, right: 110, top: 110, bottom: -110, far: 400 });
 V.key.position.set(60, 140, 90);
 const screenCanvas = document.createElement('canvas');
+screenCanvas.width = 640; screenCanvas.height = 400;   // fixed size before the texture is first uploaded
 const S = await buildScene(V.scene, screenCanvas);
 window.__dbg = { S, V };
 
@@ -219,7 +220,7 @@ function changed() {
 let shipped = 14, rejected = 2;
 function drawScreen() {
   const c = screenCanvas;
-  c.width = 640; c.height = 400;
+
   const g = c.getContext('2d');
   g.fillStyle = '#060a12'; g.fillRect(0, 0, 640, 400);
   g.fillStyle = '#5fd3ff'; g.font = '600 22px "IBM Plex Mono", monospace';

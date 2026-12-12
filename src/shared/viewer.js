@@ -158,6 +158,12 @@ export function createStory(steps, { flyTo, onChange } = {}) {
 
   function go(k, instant = false) {
     i = Math.max(0, Math.min(steps.length - 1, k));
+    document.body.dataset.step = i;
+    // panels tagged data-step="0 2" show only on those steps
+    document.querySelectorAll('[data-step]').forEach((el) => { if (el !== document.body) el.style.display = el.dataset.step.split(' ').includes(String(i)) ? '' : 'none'; });
+    const secs = [...document.querySelectorAll('.readout section')];
+    secs.forEach((el) => el.classList.remove('first-visible'));
+    secs.find((el) => el.style.display !== 'none')?.classList.add('first-visible');
     const s = steps[i];
     $('chapter').textContent = s.chapter;
     $('step-title').textContent = s.title;
