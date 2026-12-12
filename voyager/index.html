@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Laser-scanning resist inspection (Voyager / Puma) · KLA inspection explainers</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%276%27 y=%276%27 width=%2720%27 height=%2720%27 rx=%272%27 fill=%27none%27 stroke=%27%235fd3ff%27 stroke-width=%273%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2712%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <header class="story-title">
+      <div class="top"><a class="hub-link" href="../">← All</a><span id="chapter" class="chapter"></span></div>
+      <h1 id="step-title"></h1>
+      <p id="step-sub" class="sub"></p>
+    </header>
+
+    <nav id="tracker" class="tracker">
+      <ol></ol>
+      <div class="nav"><button class="back">← Back</button><button class="next">Next →</button></div>
+    </nav>
+
+    <aside class="readout">
+      <section data-step="1 2">
+        <h2>Fourier plane · where the light goes</h2>
+        <canvas id="pupil"></canvas>
+        <dl>
+          <dt>Mirror reflection</dt><dd id="r-spec"></dd>
+          <dt>Pattern orders collected</dt><dd id="r-ord"></dd>
+          <dt>Defect SNR</dt><dd id="r-snr"></dd>
+          <dt>Smallest defect caught</dt><dd id="r-min"></dd>
+        </dl>
+      </section>
+      <section data-step="3">
+        <h2>Signal versus dose</h2>
+        <canvas id="dose"></canvas>
+        <dl>
+          <dt>Defect SNR</dt><dd id="r-snr3"></dd>
+          <dt>Resist shrink</dt><dd id="r-shrink"></dd>
+          <dt>Dose to catch it, old sensor</dt><dd id="r-need-old"></dd>
+          <dt>Dose to catch it, new sensor</dt><dd id="r-need-new"></dd>
+          <dt>Wafers / hour</dt><dd id="r-wph"></dd>
+        </dl>
+      </section>
+      <section data-step="4">
+        <h2>Classifier score</h2>
+        <canvas id="bins"></canvas>
+        <dl>
+          <dt>Nuisance still on the map</dt><dd id="r-nuis"></dd>
+          <dt>Real defects lost</dt><dd id="r-lost"></dd>
+        </dl>
+      </section>
+      <section>
+        <p class="fine">KLA states: Voyager® 1035 laser-scanning inspection with industry-unique oblique illumination and new sensors with 30 % higher quantum efficiency, for lower-dose after-develop inspection of delicate resist and EUV photo-cell monitoring; DefectWise® deep learning to separate defects of interest from nuisance; Puma™ 9980 for high-throughput production monitoring with NanoPoint™. The laser wavelength (266 nm), NA, photon counts, resist-shrink rate, scan times and classifier separations are <em class="assumed">[assumed]</em>. Diffraction orders follow sin θ = sin θᵢ + mλ/p.</p>
+      </section>
+    </aside>
+
+    <p id="prompt" class="prompt"></p>
+
+    <footer class="controls">
+      <label class="ctl" data-step="1 2">
+        <span class="name">Laser incidence <em id="v-inc"></em></span>
+        <input id="inc" type="range" min="20" max="75" step="1" />
+        <span class="hint">from vertical</span>
+      </label>
+      <label class="ctl" data-step="2">
+        <span class="name">Pattern pitch <em id="v-pitch"></em></span>
+        <input id="pitch" type="range" min="90" max="900" step="10" />
+      </label>
+      <div class="ctl" data-step="2">
+        <span class="name">Fourier filter</span>
+        <div class="seg" data-seg="filter"><button data-v="off">Off</button><button data-v="on">On</button></div>
+      </div>
+      <label class="ctl" data-step="1 2 3">
+        <span class="name">Defect size <em id="v-size"></em></span>
+        <input id="size" type="range" min="12" max="60" step="1" />
+      </label>
+      <label class="ctl" data-step="3">
+        <span class="name">Laser dose <em id="v-dose"></em></span>
+        <input id="dose-s" type="range" min="0" max="1000" step="1" />
+        <span class="hint">more dose = slower scan [assumed]</span>
+      </label>
+      <div class="ctl" data-step="3">
+        <span class="name">Sensor</span>
+        <div class="seg" data-seg="sensor"><button data-v="old">Previous</button><button data-v="new">New · +30 % QE</button></div>
+      </div>
+      <div class="ctl" data-step="4">
+        <span class="name">Classifier</span>
+        <div class="seg" data-seg="cls"><button data-v="rule">Rule-based</button><button data-v="deep">DefectWise deep learning</button></div>
+      </div>
+      <label class="ctl" data-step="4">
+        <span class="name">Cut <em id="v-cut"></em></span>
+        <input id="cut" type="range" min="-1" max="6" step="0.1" />
+      </label>
+    </footer>
+
+    <script type="module" src="/src/voyager/main.js"></script>
+  </body>
+</html>
