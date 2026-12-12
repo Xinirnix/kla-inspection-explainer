@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reticle inspection (Teron) · KLA inspection explainers</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%276%27 y=%276%27 width=%2720%27 height=%2720%27 rx=%272%27 fill=%27none%27 stroke=%27%235fd3ff%27 stroke-width=%273%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2712%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2712%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3Ccircle cx=%2720%27 cy=%2720%27 r=%272%27 fill=%27%23ffb35c%27/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <header class="story-title">
+      <div class="top"><a class="hub-link" href="../">← All</a><span id="chapter" class="chapter"></span></div>
+      <h1 id="step-title"></h1>
+      <p id="step-sub" class="sub"></p>
+    </header>
+
+    <nav id="tracker" class="tracker">
+      <ol></ol>
+      <div class="nav"><button class="back">← Back</button><button class="next">Next →</button></div>
+    </nav>
+
+    <aside class="readout">
+      <section data-step="0">
+        <h2>Wafer printed with this reticle</h2>
+        <canvas id="rep"></canvas>
+        <dl>
+          <dt>Defect size on the wafer</dt><dd id="r-wsize"></dd>
+          <dt>Does it print?</dt><dd id="r-prints"></dd>
+          <dt>Yield lost</dt><dd id="r-yl"></dd>
+          <dt>Per day (300 wafers)</dt><dd id="r-day"></dd>
+        </dl>
+      </section>
+      <section data-step="1">
+        <h2>Image · reference · difference</h2>
+        <canvas id="cmp"></canvas>
+        <dl>
+          <dt>Defect SNR</dt><dd id="r-snr"></dd>
+          <dt>Defect</dt><dd id="r-caught"></dd>
+          <dt>False calls per mask</dt><dd id="r-nuis"></dd>
+        </dl>
+      </section>
+      <section data-step="2">
+        <h2>Time and sensitivity vs pixel</h2>
+        <canvas id="time"></canvas>
+        <dl>
+          <dt>Pixels per mask</dt><dd id="r-tpx"></dd>
+          <dt>Hours per mask</dt><dd id="r-hours"></dd>
+          <dt>Smallest defect caught</dt><dd id="r-min"></dd>
+        </dl>
+      </section>
+      <section data-step="3">
+        <h2>One week on the scanner</h2>
+        <canvas id="week"></canvas>
+        <dl>
+          <dt>A new particle waits on average</dt><dd id="r-delay"></dd>
+          <dt>Wafers printed meanwhile</dt><dd id="r-risk"></dd>
+          <dt>New particles per week</dt><dd id="r-adds"></dd>
+          <dt>Reticle off the scanner</dt><dd id="r-down"></dd>
+        </dl>
+      </section>
+      <section>
+        <p class="fine">KLA states: a reticle defect can print repeatedly on every chip on a wafer, so one defect can cause catastrophic yield loss. Teron™ 6xx (mask shop) finds critical pattern and particle defects on EUV and optical reticles, with die-to-database and die-to-die modes, curvilinear and complex OPC support and deep-learning defect capture. Teron™ SL6xx (IC fab) handles incoming quality and periodic re-qualification, with single-die and multi-die algorithms and focus tracking. Agera™ adds print check on wafers for EUV reticle repeaters. 4× reduction and the 26 × 33 mm field are industry standard. MEEF, the print threshold, noise, rendering error, the deep-learning gain, sensor rate, particle rates and times are <em class="assumed">[assumed]</em>.</p>
+      </section>
+    </aside>
+
+    <p id="prompt" class="prompt"></p>
+
+    <footer class="controls">
+      <div class="ctl" data-step="0 2">
+        <span class="name">Reticle</span>
+        <div class="seg" data-seg="type"><button data-v="euv">EUV (reflective)</button><button data-v="opt">Optical (quartz)</button></div>
+      </div>
+      <label class="ctl" data-step="0 1 2">
+        <span class="name">Defect <em id="v-dMask"></em></span>
+        <input id="dMask" type="range" min="4" max="120" step="1" />
+      </label>
+      <div class="ctl" data-step="0 1">
+        <span class="name">Dies per field</span>
+        <div class="seg" data-seg="dies"><button data-v="1">1</button><button data-v="2">2</button><button data-v="4">4</button><button data-v="6">6</button></div>
+      </div>
+      <div class="ctl" data-step="1">
+        <span class="name">Compare with</span>
+        <div class="seg" data-seg="mode"><button data-v="dd">Twin die (D:D)</button><button data-v="ddb">Design (D:DB)</button></div>
+      </div>
+      <div class="ctl" data-step="1">
+        <span class="name">OPC</span>
+        <div class="seg" data-seg="curvy"><button data-v="off">Manhattan</button><button data-v="on">Curvilinear</button></div>
+      </div>
+      <div class="ctl" data-step="1">
+        <span class="name">Deep learning</span>
+        <div class="seg" data-seg="dl"><button data-v="off">Off</button><button data-v="on">On</button></div>
+      </div>
+      <label class="ctl" data-step="1 2">
+        <span class="name">Pixel <em id="v-pixel"></em></span>
+        <input id="pixel" type="range" min="25" max="130" step="1" />
+      </label>
+      <label class="ctl" data-step="3">
+        <span class="name">Re-inspect every <em id="v-interval"></em></span>
+        <input id="interval" type="range" min="12" max="168" step="1" />
+      </label>
+      <label class="ctl" data-step="3">
+        <span class="name">Particle rate <em id="v-adder"></em></span>
+        <input id="adder" type="range" min="0.05" max="3" step="0.05" />
+      </label>
+      <div class="ctl" data-step="3">
+        <span class="name">Wafer print check every 8 h</span>
+        <div class="seg" data-seg="pc"><button data-v="off">Off</button><button data-v="on">On</button></div>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/teron/main.js"></script>
+    <script type="module" src="/src/shared/kla-media.js"></script>
+  </body>
+</html>

@@ -11,7 +11,7 @@ const PAGES = {
   comp: [P + 'packaging-manufacturing/ic-component-inspection-and-metrology', 'IC component inspection and metrology'],
   wlp: [P + 'packaging-manufacturing/wafer-inspection-and-metrology-for-advanced-packaging', 'Wafer inspection and metrology for advanced packaging'],
   diesort: [P + 'packaging-manufacturing/die-sorting-and-inspection', 'ICOS F260 die sorting and inspection'],
-  reticle: [P + 'chip-manufacturing/reticle-inspection', 'Reticle inspection'],
+  reticle: ['https://www.kla.com/products/reticle-qualification', 'Reticle qualification'],
 };
 const VIDEOS = {
   voyager: { id: '799fdbb71616e6c2f0/e1116633caff8298', title: 'Voyager® 1035 Defect Inspection System', dur: '2:15', page: 'introducing-the-kla-voyager-1035' },
