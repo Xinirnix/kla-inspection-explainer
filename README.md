@@ -48,3 +48,7 @@ Same as crossfixx-explainer: create `<slug>/index.html` (script `/src/<slug>/mai
 `src/<slug>/meta.js`. The build also writes `sitemap.xml` and `robots.txt`. To verify the site in
 Google Search Console with the HTML-tag method, paste the tag's `content` value into
 `GOOGLE_SITE_VERIFICATION` in `vite.config.js` and push.
+
+## KLA's own videos and product pages
+
+Each explainer has a "The real tool" button (`src/shared/kla-media.js`). It opens KLA's official product video in KLA's own player (SproutVideo, the same embed kla.com uses) and links to KLA's product pages. No KLA images or video files are stored in this repo. To add a video, copy the `embedUrl` from the video page on kla.com/videos into `VIDEOS` and list it under the page's slug in `MEDIA`.

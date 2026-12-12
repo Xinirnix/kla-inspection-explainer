@@ -156,6 +156,14 @@ export function createStory(steps, { flyTo, onChange } = {}) {
     if (e.key === 'ArrowLeft') go(i - 1);
   });
 
+  // on phones the tracker sits right under the title, whose height depends on the step
+  function placeTracker() {
+    const tr = $('tracker');
+    if (!matchMedia('(max-width: 720px)').matches) { tr.style.top = ''; return; }
+    tr.style.top = `${Math.round(document.querySelector('.story-title').getBoundingClientRect().bottom + 8)}px`;
+  }
+  window.addEventListener('resize', placeTracker);
+
   function go(k, instant = false) {
     i = Math.max(0, Math.min(steps.length - 1, k));
     document.body.dataset.step = i;
@@ -172,6 +180,7 @@ export function createStory(steps, { flyTo, onChange } = {}) {
     [...ol.children].forEach((li, k2) => { li.className = k2 === i ? 'on' : k2 < i ? 'done' : ''; });
     $('tracker').querySelector('.next').disabled = i === steps.length - 1;
     $('tracker').querySelector('.back').disabled = i === 0;
+    placeTracker();
     if (flyTo && s.cam) flyTo(s.cam[0], s.cam[1], instant ? 0.001 : 1.8);
     s.enter?.();
     onChange?.(i, s);
