@@ -39,3 +39,4 @@ body:has(.site-contact) .controls { padding-bottom: 26px; } /* room for the cont
 /* Shown only without JavaScript (and readable by crawlers) */
 .noscript { max-width: 760px; margin: 40px auto; padding: 0 20px; line-height: 1.55; }
 .noscript a { color: var(--cool); }
+.site-views img { height: 14px; vertical-align: -3px; border-radius: 3px; opacity: 0.85; }

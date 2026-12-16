@@ -17,10 +17,21 @@ for (const d of readdirSync(root, { withFileTypes: true })) {
 
 // Contact line added to the bottom of every page (hub and explainers), so new pages get it too.
 const CONTACT_EMAIL = 'klaas_engels@hotmail.com';
+// Visit counter: hits.sh (no account, no cookies). Each view adds one to this page's counter and
+// one to the site total; the badges show the running counts. Only counts on the live site.
+const COUNTER = 'https://hits.sh/xinirnix.github.io/kla-inspection-explainer';
+const counterScript = (slug) => `<span class="site-views" data-slug="${slug}"></span><script>(function(){
+  if (!/github\\.io$/.test(location.hostname)) return;
+  var el = document.currentScript.previousElementSibling, q = '.svg?style=flat-square&color=1c2330&labelColor=10141b';
+  el.innerHTML = ' · <img alt="views of this page" title="views of this page" src="${COUNTER}/' + el.dataset.slug + q + '&label=page%20views">'
+    + ' <img alt="views of the whole site" title="views of the whole site" src="${COUNTER}/site-total' + q + '&label=site%20views">';
+})();</script>`;
 const contactFooter = {
   name: 'contact-footer',
-  transformIndexHtml: (html) =>
-    html.replace('</body>', `  <p class="site-contact">Contact: <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>\n  </body>`),
+  transformIndexHtml: (html, ctx) => {
+    const slug = ctx.path.replace(/^\//, '').replace(/\/?index\.html$/, '') || 'home';
+    return html.replace('</body>', `  <p class="site-contact">Contact: <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>${counterScript(slug)}</p>\n  </body>`);
+  },
 };
 
 // ---- SEO: per-page description, canonical, social preview, structured data, sitemap ----
