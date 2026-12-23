@@ -1,6 +1,7 @@
 """Laser-scanning patterned-wafer inspector, stylised after KLA's Voyager 1035 / Puma 9980
 description: oblique laser illumination, dark-field collection optics with a Fourier-plane
-filter, high-QE sensor, wafer on an XY stage. Internal layout [assumed].
+filter, high-QE sensor, wafer on an XY stage. Internal layout [assumed]. The collection column
+is drawn cut open towards the front, with a gap at the Fourier plane so the mask shows.
 
 python3 tools/blender/voyager.py src/voyager/voyager.glb
 Units: 1 = 10 mm. Wafer surface at WZ. The laser spot sits at the origin.
@@ -10,63 +11,54 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from common import reset, group, box, cyl, wafer, plane, bake_ao_and_export, out_path
+from common import reset, group, box, cyl, torus, bake_ao_and_export, out_path
+from bbp import join, lathe, tube, lens, bolts, front, platform, console, WZ, rad
 
-reset()
-rad = math.radians
-WZ = 6.0
 INC = 70          # laser incidence from vertical (oblique)
 LD = 24           # distance of the laser head from the spot
+CUT = 165
 
-# ---- granite base + bridge ----
-base = group('base')
-box('base_granite', base, (90, 70, 8), (0, 0, -4), bevel=0.4)
-for x in (-38, 38):
-    box(f'base_bridge_leg_{x}', base, (8, 14, 46), (x, 24, 23), bevel=0.4)
-box('base_bridge', base, (84, 14, 8), (0, 24, 48), bevel=0.4)
-for i, x in enumerate((-40, 40)):
-    for j, y in enumerate((-30, 30)):
-        cyl(f'base_iso_{i}{j}', base, 3, 4, (x, y, -10), bevel=0.3)
-for x in (-22, 22):
-    box(f'base_rail_{x}', base, (2, 64, 1), (x, 0, 0.5), bevel=0.1)
-
-# ---- XY stage + wafer ----
-sy = group('stage_y')
-box('stage_y_carriage', sy, (52, 40, 2), (0, 0, 1.8), bevel=0.2)
-sx = group('stage_x', parent=sy)
-box('stage_x_carriage', sx, (40, 34, 1.6), (0, 0, 3.6), bevel=0.2)
-cyl('stage_x_chuck', sx, 15.5, 1.2, (0, 0, 5.0), bevel=0.1)
-wg = group('wafer', (0, 0, WZ), parent=sx)
-wafer('wafer_disc', wg, 15.0, 0.08, (0, 0, -0.04))['no_ao'] = 1
+reset()
+platform()
 
 # ---- oblique laser head (from -X) and beam dump for the specular reflection (+X) ----
 s, c = math.sin(rad(INC)), math.cos(rad(INC))
 laser = group('laser', (-LD * s, 0, WZ + LD * c), rot=(0, rad(90 - INC), 0))
-box('laser_head', laser, (12, 5, 5), (-6, 0, 0), bevel=0.4)
-cyl('laser_expander', laser, 1.2, 4, (1.6, 0, 0), rot=(0, rad(90), 0), bevel=0.05)
-box('laser_mount', laser, (3, 4, 10), (-6, 0, 6.5), bevel=0.2)
+join('laser_head', [box('h0', laser, (11, 5, 5), (-6.5, 0, 0), bevel=0.4), box('h1', laser, (0.9, 5.6, 5.6), (-1.4, 0, 0), bevel=0.15), box('h2', laser, (0.7, 5.6, 5.6), (-11.6, 0, 0), bevel=0.15)])
+join('laser_fins', [box('f', laser, (0.3, 4.6, 0.9), (-10.4 + 0.8 * k, 0, 2.8), bevel=0.03) for k in range(10)])
+lathe('laser_expander', laser, [(0, -1), (1.7, -1), (1.7, 0.2), (1.25, 0.4), (1.25, 1.4), (1.45, 1.4), (1.45, 1.8), (1.25, 1.8), (1.25, 2.2), (1.45, 2.2), (1.45, 2.6), (1.25, 2.6), (1.05, 3.6), (0.7, 3.6), (0.7, 3.2), (0, 3.2)],
+      rot=(0, rad(90), 0), segs=48)
+join('laser_mount', [box('m0', laser, (3, 3, 7), (-6.5, 4, 4.5), bevel=0.2), box('m1', laser, (6, 1, 6), (-6.5, 2.9, 1), bevel=0.15)])
 dump = group('dump', (LD * 0.7 * s, 0, WZ + LD * 0.7 * c), rot=(0, rad(-(90 - INC)), 0))
-box('dump_body', dump, (5, 4, 4), (2, 0, 0), bevel=0.3)
-cyl('dump_mouth', dump, 1.3, 0.6, (-0.2, 0, 0), rot=(0, rad(90), 0))
+join('dump_body', [box('d0', dump, (4.4, 3.6, 3.6), (2.6, 0, 0), bevel=0.3)] + [box('d', dump, (0.25, 4.4, 4.4), (1.2 + 0.7 * k, 0, 0), bevel=0.03) for k in range(5)])
+lathe('dump_mouth', dump, tube(1.5, 1.0, -0.6, 0.6, [(0.3, 0.2, 0.3)]), rot=(0, rad(90), 0), segs=40)
 
-# ---- collection column: objective, Fourier plane, relay, sensor ----
+# ---- collection column: objective, open Fourier plane, relay, sensor ----
 col = group('column', (0, 0, WZ))
-cyl('column_objective', col, 2.4, 4.0, (0, 0, 4.2), r2=1.4, bevel=0.05)
-cyl('column_tube', col, 2.6, 7, (0, 0, 9.7), bevel=0.1)
-cyl('column_relay', col, 2.0, 8, (0, 0, 21.0), bevel=0.08)
-box('column_mount', col, (8, 6, 12), (0, 9, 24), bevel=0.3)
+lathe('column_objective', col, [(1.75, 2.2), (2.0, 2.2), (3.2, 4.0), (3.2, 4.5), (3.45, 4.5), (3.45, 5.2), (3.2, 5.2), (3.2, 5.6), (3.45, 5.6), (3.45, 6.3), (3.1, 6.3), (3.1, 6.8),
+                                (2.75, 6.8), (2.75, 4.2), (1.75, 2.6)], opening=CUT)
+for k, (r, z, t) in enumerate(((1.7, 2.9, 0.8), (2.5, 4.3, 0.9), (2.7, 5.7, 0.7))):
+    lens(f'glass_obj_{k}', col, r, z, t)
+lathe('column_tube', col, tube(3.15, 2.8, 6.8, 13.2, [(7.3, 0.5, 0.7), (9.6, 0.18, 0.18), (10.2, 0.18, 0.18), (12.7, 0.5, 0.8)]), opening=CUT)
+bolts('column_boltring_low', col, 3.55, 14, 7.86, r=0.13, skip=front(84))
+bolts('column_boltring_mid', col, 3.6, 14, 13.26, r=0.13, skip=front(84))
+lathe('column_relay', col, [(2.75, 18.6), (3.2, 18.6), (3.95, 18.6), (3.95, 19.6), (3.2, 19.6), (3.2, 21.2), (2.1, 23.2), (2.1, 24.2), (2.7, 24.2), (2.7, 25.0), (1.7, 25.0), (1.7, 23.0), (2.75, 21.0)], opening=CUT)
+bolts('column_boltring_relay', col, 3.6, 14, 19.66, r=0.13, skip=front(84))
+lens('glass_relay_0', col, 2.7, 19.8, 0.9)
+lens('glass_relay_1', col, 1.65, 23.9, 0.5)
+join('column_mount', [box('m0', col, (7, 3, 22), (0, 9.4, 19), bevel=0.3), box('m1', col, (5, 6, 1.6), (0, 6.2, 10), bevel=0.2), box('m2', col, (5, 6, 1.6), (0, 6.2, 22), bevel=0.2),
+                      box('m3', col, (9, 9, 1.6), (0, 11, 29.5), bevel=0.2)])
+join('column_posts', [cyl('p', col, 0.28, 5.4, (3.5 * math.cos(rad(a)), 3.5 * math.sin(rad(a)), 15.9), verts=20, bevel=0) for a in (35, 145)])
 four = group('fourier', (0, 0, WZ + 15))
-box('fourier_housing', four, (8, 8, 2.4), (0, 0, 0), bevel=0.2)
-cyl('fourier_mask', four, 3.0, 0.12, (0, 0, 1.3), verts=64, bevel=0)['no_ao'] = 1
+lathe('fourier_ring', four, [(2.95, -0.35), (3.3, -0.35), (3.3, 0.3), (2.95, 0.3)], segs=96)
+join('fourier_housing', [box('h0', four, (9.6, 1.2, 1.0), (0, 3.9, 0), bevel=0.15), box('h1', four, (1.3, 5.5, 1.0), (-4.2, 1.2, 0), bevel=0.15), box('h2', four, (1.3, 5.5, 1.0), (4.2, 1.2, 0), bevel=0.15),
+                         cyl('h3', four, 0.55, 3, (-6.2, 0.4, 0), rot=(0, rad(90), 0), bevel=0.06), cyl('h4', four, 0.55, 3, (6.2, 0.4, 0), rot=(0, rad(90), 0), bevel=0.06),
+                         box('h5', four, (1.4, 2.6, 0.9), (0, 5.8, 0), bevel=0.1)])
+cyl('fourier_mask', four, 3.0, 0.12, (0, 0, 0), verts=96, bevel=0)['no_ao'] = 1
 sen = group('sensor', (0, 0, WZ))
-box('sensor_body', sen, (7, 7, 6), (0, 0, 28.0), bevel=0.4)
-box('sensor_heatsink', sen, (6, 6, 2), (0, 0, 32.0), bevel=0.2)
+join('sensor_body', [box('b0', sen, (7, 7, 5), (0, 0, 27.8), bevel=0.35), box('b1', sen, (5.6, 5.6, 0.8), (0, 0, 25.2), bevel=0.1)])
+join('sensorfin', [box('f', sen, (0.3, 6.4, 2.2), (-3 + 0.67 * k, 0, 31.3), bevel=0.04) for k in range(10)])
+join('sensorport', [cyl('c', sen, 0.42, 1.2, (4, y, 27.8), rot=(0, rad(90), 0), verts=20, bevel=0.05) for y in (-1.8, 0, 1.8)])
 
-# ---- operator console ----
-con = group('console', (52, -36, -12), rot=(0, 0, rad(18)), scale=0.85)
-box('console_pedestal', con, (4, 4, 34), (0, 0, 17), bevel=0.3)
-box('console_bezel', con, (26, 1.6, 17), (0, -0.8, 42), rot=(rad(-12), 0, 0), bevel=0.4)
-plane('console_screen', con, 24, 15, (0, -1.75, 42.15), rot=(rad(78), 0, 0))
-box('console_keyboard', con, (20, 7, 0.8), (0, -7, 32), rot=(rad(-8), 0, 0), bevel=0.2)
-
+console()
 bake_ao_and_export(out_path(os.path.abspath('voyager.glb')))

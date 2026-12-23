@@ -51,7 +51,7 @@ export const RATE_GPX = 1.0;    // giga-pixels per second through the sensor [as
 export function scanTime({ pixelNm, overheadMin = 15 }) {
   const px = (MASK_AREA_MM2 * 1e12) / (pixelNm * pixelNm);        // nm² / nm²
   const hours = px / (RATE_GPX * 1e9) / 3600 + overheadMin / 60;
-  const minDefect = pixelNm * 0.45;                                 // smallest catchable at SNR 5 with D:D noise [assumed fit]
+  const minDefect = pixelNm * Math.sqrt(T_CUT);                     // size where compareMode's signal reaches the threshold
   return { px, hours, minDefect };
 }
 

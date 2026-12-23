@@ -166,6 +166,13 @@ export function inspect(p) {
     if (r <= rIn + 1) { if (Math.abs(d) > Math.abs(peak)) peak = d; }
     else if (r > rIn + 3) { sum += d; sum2 += d * d; cnt++; }
   }
+  if (cnt < 24) {
+    // big pixels leave no quiet area in the small simulated field: take the noise from a clean die instead
+    const clean = sense(blur(reflectance({ ...p, defect: null }, 11), sigma), p.pix, photons, 101);
+    const quiet = blur(clean.img.map((v, k) => v - ref.img[k]), sigma * 0.7, n, test.b * S_NM);
+    sum = sum2 = 0; cnt = quiet.length;
+    for (const d of quiet) { sum += d; sum2 += d * d; }
+  }
   const mean = sum / cnt;
   const sd = Math.sqrt(Math.max(1e-12, sum2 / cnt - mean * mean));
   const snr = Math.abs(peak - mean) / sd;

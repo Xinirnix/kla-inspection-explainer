@@ -35,8 +35,26 @@ export function drawPads(canvas, { pitchUm, mis, w = 272, h = 130 }) {
   });
 }
 
+/** What the IR camera sees: the box-in-box mark, softened by λ and lost in noise as light runs out. */
+export function camImage(canvas, { ir, minBlur }) {
+  const N = 72, g = canvas.getContext('2d');
+  canvas.width = canvas.height = N;
+  const im = g.createImageData(N, N), s = 1 + 3.2 * (ir.blurNm / minBlur - 1);      // edge softness, px [display]
+  const sig = Math.min(1, ir.T / 0.12), noise = Math.min(0.5, 12 / Math.sqrt(Math.max(1, ir.n)) + 0.03);
+  const step = (d) => 1 / (1 + Math.exp(-d / (0.55 * s)));
+  const frame = (x, y, r, w) => { const q = Math.max(Math.abs(x), Math.abs(y)); return step(q - (r - w)) * step(r + w - q); };
+  let seed = 11;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    seed = (seed * 16807) % 2147483647;
+    const X = x - N / 2, Y = y - N / 2, i = 4 * (y * N + x);
+    const v = Math.max(0, Math.min(1, 0.12 + sig * 0.8 * (frame(X, Y, 24, 3) + frame(X - 2, Y, 10, 2.6)) + (seed / 2147483647 - 0.5) * 2 * noise));
+    im.data[i] = 24 + 200 * v; im.data[i + 1] = 14 + 195 * v ** 1.4; im.data[i + 2] = 48 + 207 * v; im.data[i + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+}
+
 /** Overlay map across the wafer for shift, rotation and run-out. */
-export function drawMisMap(canvas, { mis, w = 272, h = 150 }) {
+export function drawMisMap(canvas, { mis, w = 272, h = 170 }) {
   const g = fit(canvas, w, h);
   const r = h / 2 - 6, cx = w / 2, cy = h / 2, k = r / R_MM;
   g.strokeStyle = 'rgba(255,255,255,0.25)'; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
@@ -63,7 +81,7 @@ export function drawBows(canvas, { topUm, botUm, ro, w = 272, h = 130 }) {
     g.stroke(); g.lineWidth = 1;
     g.fillStyle = MUTED; g.fillText(`${n}: ${b > 0 ? '+' : ''}${b.toFixed(0)} µm`, 8, y0 - 26);
   });
-  g.fillStyle = ro.edgeNm > 100 ? '#ff6b8a' : '#6dffb0';
+  g.fillStyle = Math.abs(ro.edgeNm) > 100 ? '#ff6b8a' : '#6dffb0';
   g.fillText(`run-out ${ro.corrected.toFixed(2)} ppm → ${ro.edgeNm.toFixed(0)} nm at the edge`, 8, h - 4);
 }
 
@@ -83,18 +101,17 @@ export function drawIrSweep(canvas, { o, lnm, best, w = 272, h = 130 }) {
   g.stroke(); g.setLineDash([]);
   g.fillStyle = '#6dffb0'; g.beginPath(); g.arc(X(best.lnm), Y(best.prec3s), 3, 0, 7); g.fill();
   g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(X(lnm), 4); g.lineTo(X(lnm), h - 18); g.stroke();
-  g.fillStyle = MUTED; for (const l of [900, 1100, 1300, 1500, 1700]) g.fillText(String(l), X(l) - 12, h - 3);
+  g.fillStyle = MUTED; for (const l of [900, 1100, 1300, 1500, 1700]) g.fillText(String(l), Math.min(X(l) - 12, w - 25), h - 3);
   g.fillStyle = '#5fd3ff'; g.fillText('precision 3σ (0–15 nm)', w - 150, 16);
   g.fillStyle = '#ffb35c'; g.fillText('optical blur ∝ λ', w - 150, 28);
 }
 
 /** PWG-style thickness map of the bonded pair with the void. */
-export function drawVoidMap(canvas, { vi, hUm, w = 272, h = 150, labels = true }) {
+export function drawVoidMap(canvas, { vi, hUm, at, w = 272, h = 170, labels = true }) {
   const g = fit(canvas, w, h);
-  const r = h / 2 - 4, cx = w / 2, cy = h / 2, k = r / R_MM;
-  const img = g.createImageData(1, 1);
-  const vx = 52, vy = 38;    // void position, mm [display]
-  for (let py = -r; py <= r; py += 2) for (let px = -r; px <= r; px += 2) {
+  const r = h / 2 - 4, cx = w / 2, cy = h / 2, k = r / R_MM, st = labels ? 1.5 : 3;
+  const [vx, vy] = at;       // void position, mm [display]
+  for (let py = -r; py <= r; py += st) for (let px = -r; px <= r; px += st) {
     const d = Math.hypot(px, py); if (d > r) continue;
     const x = px / k, y = -py / k;
     const base = 0.35 + 0.15 * Math.cos(x / 40) * Math.sin(y / 55) + 0.1 * (d / r) ** 2;   // background thickness variation [display]
@@ -102,7 +119,7 @@ export function drawVoidMap(canvas, { vi, hUm, w = 272, h = 150, labels = true }
     const bump = dv < vi.r ? Math.min(1, (hUm * 1000) / 200) * (1 - (dv / vi.r) ** 2) : 0;
     const v = Math.min(1, base + bump);
     g.fillStyle = `hsl(${240 - 220 * v},75%,${25 + 30 * v}%)`;
-    g.fillRect(cx + px, cy + py, 2, 2);
+    g.fillRect(cx + px, cy + py, st + 0.3, st + 0.3);
   }
   g.strokeStyle = 'rgba(255,255,255,0.4)'; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
   if (labels) {

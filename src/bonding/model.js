@@ -87,7 +87,8 @@ export function voidRadiusMm({ hUm, gamma, tUm = T_SI_UM }) {
 }
 export function voidImpact({ hUm, gamma, dieMm = 10, pwgNoiseNm = 5, pwgPixelMm = 0.2 }) {
   const r = voidRadiusMm({ hUm, gamma });
-  const dies = Math.max(1, Math.PI * (r + dieMm / 2) ** 2 / dieMm ** 2);
+  // average number of square dies a disc of radius r touches, over all positions on the grid
+  const dies = (dieMm ** 2 + 4 * dieMm * r + Math.PI * r * r) / dieMm ** 2;
   // PWG sees the void as a local thickness bump of about h over a disc of radius r
   const seen = hUm * 1000 > 3 * pwgNoiseNm && r > 2 * pwgPixelMm;
   return { r, dies, seen };

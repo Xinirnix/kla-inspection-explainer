@@ -2,7 +2,7 @@
 import { NA_COLLECT, SNR_MIN, SHRINK_LIMIT, evaluate, pdf } from './model.js';
 
 const MUTED = '#8b94a3';
-const MONO = '10px "IBM Plex Mono", monospace';
+const MONO = '11px "IBM Plex Mono", monospace';
 
 function fit(canvas, w, h, raw = false) {
   const dpr = raw ? 1 : Math.min(window.devicePixelRatio, 2);
@@ -14,11 +14,11 @@ function fit(canvas, w, h, raw = false) {
 }
 
 /** The collection pupil (Fourier plane) seen from above: where the light goes. */
-export function drawPupil(canvas, { res, filter, w = 272, raw = false, labels = true }) {
+export function drawPupil(canvas, { res, filter, w = 272, raw = false, labels = true, fill = 0 }) {
   const h = w;
   const g = fit(canvas, w, h, raw);
   g.fillStyle = '#05080e'; g.fillRect(0, 0, w, h);
-  const cx = w / 2, cy = h / 2, r1 = w / 2 - 6, rNA = r1 * NA_COLLECT;
+  const cx = w / 2, cy = h / 2, rNA = fill ? w / 2 / fill : (w / 2 - 6) * NA_COLLECT, r1 = rNA / NA_COLLECT, k = fill ? w / 512 : 1;   // fill: the pupil fills the mask disc in the 3D view
   // all directions (the hemisphere), then the collection NA
   g.strokeStyle = 'rgba(255,255,255,0.15)'; g.lineWidth = 1;
   g.beginPath(); g.arc(cx, cy, r1, 0, 7); g.stroke();
@@ -32,10 +32,10 @@ export function drawPupil(canvas, { res, filter, w = 272, raw = false, labels = 
   // diffraction orders
   for (const o of res.ord) {
     const x = cx + o.u * r1, y = cy - o.v * r1;
-    const big = o.specular ? 9 : 6;
+    const big = (o.specular ? 9 : 6) * k * (fill ? 2.6 : 1);
     if (o.collected && filter) {
-      g.fillStyle = '#000'; g.beginPath(); g.arc(x, y, big + 4, 0, 7); g.fill();
-      g.strokeStyle = '#ff6b8a'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, big + 4, 0, 7); g.stroke();
+      g.fillStyle = '#000'; g.beginPath(); g.arc(x, y, big + 4 * k, 0, 7); g.fill();
+      g.strokeStyle = '#ff6b8a'; g.lineWidth = 1.2 * k * (fill ? 2.5 : 1); g.beginPath(); g.arc(x, y, big + 4 * k, 0, 7); g.stroke();
       g.fillStyle = 'rgba(160,123,255,0.35)';
     } else g.fillStyle = o.collected ? '#c9b6ff' : 'rgba(160,123,255,0.35)';
     g.beginPath(); g.arc(x, y, big, 0, 7); g.fill();

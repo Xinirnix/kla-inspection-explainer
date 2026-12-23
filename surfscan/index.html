@@ -23,7 +23,7 @@
     </nav>
 
     <aside class="readout">
-      <section>
+      <section data-step="1 2">
         <h2>Detector signal · probe defect</h2>
         <canvas id="trace"></canvas>
         <dl>
@@ -33,7 +33,7 @@
           <dt>Verdict</dt><dd id="r-verdict"></dd>
         </dl>
       </section>
-      <section>
+      <section data-step="0 2 3">
         <h2>SNR vs size</h2>
         <canvas id="curve"></canvas>
         <dl>
@@ -42,13 +42,15 @@
           <dt>Smallest flat residue</dt><dd id="r-minres"></dd>
         </dl>
       </section>
-      <section>
+      <section data-step="0 3">
         <h2>Throughput</h2>
         <dl>
           <dt>Scan time</dt><dd id="r-T"></dd>
           <dt>Wafers / hour</dt><dd id="r-wph"></dd>
           <dt>On the map</dt><dd id="r-map"></dd>
         </dl>
+      </section>
+      <section>
         <p class="fine">KLA states: DUV laser, normal illumination (NI) and phase contrast channel (PCC) modes, bare wafers, smooth and rough films, fragile resists. Wavelength (266 nm), power, pixel rate, haze levels and the detection threshold are <em class="assumed">[assumed]</em>, chosen so a 20 nm sphere on bare Si sits at the threshold at 60 s per wafer.</p>
       </section>
     </aside>
@@ -56,41 +58,47 @@
     <p id="prompt" class="prompt"></p>
 
     <footer class="controls">
-      <div class="ctl">
+      <div class="ctl" data-step="0 2 3">
         <span class="name">Surface</span>
         <div class="seg" data-seg="surface">
           <button data-v="bare">Bare Si</button><button data-v="smooth">Smooth film</button><button data-v="rough">Rough film</button><button data-v="resist">Resist</button>
         </div>
         <span class="hint" id="h-surface"></span>
       </div>
-      <div class="ctl">
+      <div class="ctl" data-step="1 2">
+        <span class="name">Probe defect</span>
+        <div class="seg" data-seg="ptype">
+          <button data-v="particle">Particle</button><button data-v="pit">Pit (COP)</button><button data-v="residue">Flat residue</button>
+        </div>
+      </div>
+      <div class="ctl" data-step="1">
         <span class="name">Illumination</span>
         <div class="seg" data-seg="illum">
           <button data-v="oblique">Oblique 70°</button><button data-v="normal">Normal (NI)</button>
         </div>
-        <span class="seg"><button id="pcc">Phase contrast (PCC)</button></span>
       </div>
-      <div class="ctl">
-        <span class="name">Probe defect <em id="v-size"></em></span>
-        <div class="seg" data-seg="ptype">
-          <button data-v="particle">Particle</button><button data-v="pit">Pit (COP)</button><button data-v="residue">Flat residue</button>
-        </div>
+      <label class="ctl" data-step="1 2">
+        <span class="name">Defect size <em id="v-size"></em></span>
         <input id="size" type="range" min="0" max="1000" step="1" />
+      </label>
+      <div class="ctl" data-step="2">
+        <span class="name">Extra channel</span>
+        <span class="seg"><button id="pcc">Phase contrast (PCC)</button></span>
+        <span class="hint">sees flat residue that hardly scatters</span>
       </div>
-      <label class="ctl">
+      <label class="ctl" data-step="3">
         <span class="name">Pixel size <em id="v-pix"></em></span>
         <input id="pix" type="range" min="1" max="10" step="0.1" />
         <span class="hint">smaller pixel = less haze per pixel, more pixels to read</span>
       </label>
-      <label class="ctl">
+      <label class="ctl" data-step="3">
         <span class="name">Scan time per wafer <em id="v-scan"></em></span>
         <input id="scan" type="range" min="0" max="1000" step="1" />
         <span class="hint" id="h-scan"></span>
       </label>
-      <div class="ctl">
+      <div class="ctl" data-step="3">
         <span class="name">Map</span>
         <span class="seg"><button id="missed">Show missed defects</button></span>
-        <span class="hint">← → steps · drag to orbit</span>
       </div>
     </footer>
 

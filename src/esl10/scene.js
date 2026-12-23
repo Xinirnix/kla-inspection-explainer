@@ -1,81 +1,86 @@
 // 3D scene for the e-beam inspector.
 import * as THREE from 'three';
-import { loadModel, applyMaterials, label } from '../shared/viewer.js';
+import { loadModel, applyMaterials, label, glow } from '../shared/viewer.js';
+import { PLATFORM_MATERIALS } from '../bbp/scene.js';
+import { COMMON_MATERIALS, patternedWafer, lightShape, halo, screenOn } from '../bbp/wafer.js';
 import glbUrl from './esl10.glb?url';
 
 export const WZ = 8;
 export const R = 15;
-const GUN_Y = WZ + 58;
+const LID = 13;                 // chamber lid above the wafer
+const CATHODE = LID + 29.2;     // tip of the electron source above the wafer
+const LENS1 = LID + 7.6, LENS2 = LID + 19.4;   // condenser lenses
 
 export const MATERIALS = [
-  ['base_iso', { color: 0x2a303b, roughness: 0.5, metalness: 0.5 }],
-  ['base_', { color: 0x1b2029, roughness: 0.8, metalness: 0.1 }],
-  ['chamber_pump', { color: 0xb9c1cc, roughness: 0.3, metalness: 0.85 }],
-  ['chamber_flange', { color: 0xa7b0bd, roughness: 0.3, metalness: 0.9 }],
-  ['chamber_', { color: 0xc9ced6, roughness: 0.35, metalness: 0.75 }],
-  ['stage_x_chuck', { color: 0x2b313c, roughness: 0.35, metalness: 0.7 }],
-  ['stage_', { color: 0x3a4250, roughness: 0.45, metalness: 0.65 }],
-  ['wafer_disc', { physical: true, color: 0xffffff, roughness: 0.22, metalness: 0.55, iridescence: 0.6, iridescenceThicknessRange: [250, 500] }],
-  ['column_objective', { color: 0x1b1f26, roughness: 0.25, metalness: 0.8 }],
-  ['column_lens', { color: 0xc8833a, roughness: 0.35, metalness: 0.9 }],       // copper coils
-  ['column_hv', { color: 0xf2f0e8, roughness: 0.5, metalness: 0.0 }],
-  ['column_', { color: 0xe7ebf0, roughness: 0.4, metalness: 0.25, transparent: true, opacity: 1 }],
-  ['detectors_', { color: 0x5fd3ff, roughness: 0.4, metalness: 0.3, emissive: 0x0a3a50 }],
-  ['loadlock_window', { color: 0x0a1018, roughness: 0.05, metalness: 0.2 }],
-  ['loadlock_', { color: 0xd9dee5, roughness: 0.5, metalness: 0.2 }],
-  ['console_screen', { color: 0x000000, roughness: 0.4, emissive: 0xffffff, emissiveIntensity: 1 }],
-  ['console_', { color: 0x1a1f28, roughness: 0.4, metalness: 0.5 }],
+  ['base_panel', { color: 0x2d3541, roughness: 0.5, metalness: 0.4 }],
+  ['base_vents', { color: 0x07090d, roughness: 0.8, metalness: 0.1 }],
+  ['base_frame', { color: 0x1e242e, roughness: 0.6, metalness: 0.3 }],
+  ['chamber_rail', { color: 0xa7b0bd, roughness: 0.28, metalness: 0.9 }],
+  ['chamber_boltring', { color: 0x59636f, roughness: 0.35, metalness: 0.9 }],
+  ['chamber_seal', { color: 0x0c0f14, roughness: 0.6, metalness: 0 }],
+  ['chamber_pump', { color: 0x6b7684, roughness: 0.35, metalness: 0.8 }],
+  ['chamber_', { color: 0x9aa4b1, roughness: 0.42, metalness: 0.7, side: THREE.DoubleSide }],
+  ...PLATFORM_MATERIALS,
+  ['column_boltring', { color: 0x59636f, roughness: 0.35, metalness: 0.9 }],
+  ['column_objective', { color: 0x59636f, roughness: 0.35, metalness: 0.85, side: THREE.DoubleSide }],
+  ['column_lens', { color: 0x59636f, roughness: 0.35, metalness: 0.85, side: THREE.DoubleSide }],
+  ['column_', { color: 0xaeb8c5, roughness: 0.4, metalness: 0.45, side: THREE.DoubleSide }],
+  ['gun_insulator', { color: 0xe9e4d6, roughness: 0.35, metalness: 0 }],
+  ['gun_tip', { color: 0xc2ccd8, roughness: 0.25, metalness: 0.9 }],
+  ['gun_', { color: 0xb9b2a0, roughness: 0.45, metalness: 0.1 }],
+  ['detectors_', { color: 0x3fb4dd, roughness: 0.35, metalness: 0.4, emissive: 0x06202c }],
+  ['loadlock_window', { color: 0x9fdcff, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.16, depthWrite: false }],
+  ['loadlock_fork', { color: 0xc2ccd8, roughness: 0.3, metalness: 0.8 }],
+  ['loadlock_', { color: 0x7d8897, roughness: 0.45, metalness: 0.5 }],
+  ...COMMON_MATERIALS,
 ];
 
-const canvasTex = (c) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
-
-export async function buildScene(scene, { screenCanvas, waferCanvas }) {
+export async function buildScene(scene, { screenCanvas, waferCanvas, keyLight }) {
   const { root, groups: G } = await loadModel(glbUrl);
   scene.add(root);
   const mats = applyMaterials(root, MATERIALS);
 
-  const screenTex = canvasTex(screenCanvas);
-  screenTex.flipY = false;
-  for (const m of mats.get('console_screen')) m.emissiveMap = screenTex;
+  const screenTex = screenOn(G, screenCanvas);
+  const wafer = patternedWafer(G.wafer.getObjectByProperty('isMesh', true), R, waferCanvas, keyLight.position);
+  wafer.tint.set(0xa3b6e8);
 
-  const waferMesh = G.wafer.getObjectByProperty('isMesh', true);
-  const geo = waferMesh.geometry, pos = geo.attributes.position;
-  const uv = new Float32Array(pos.count * 2);
-  for (let i = 0; i < pos.count; i++) { uv[2 * i] = pos.getX(i) / (2 * R) + 0.5; uv[2 * i + 1] = 0.5 - pos.getZ(i) / (2 * R); }
-  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  const waferTex = canvasTex(waferCanvas);
-  mats.get('wafer_disc')[0].map = waferTex;
-
-  // electron beam (false colour): thin line from the gun, focused by the objective onto the spot
+  // electron beam (false colour): the magnetic lenses pinch it into crossovers, the objective onto the spot
   const add = (m) => { scene.add(m); return m; };
-  const bm = (o) => new THREE.MeshBasicMaterial({ color: 0x7fe8ff, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false });
-  const beamTop = add(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.35, GUN_Y - (WZ + 12), 16, 1, true), bm(0.7)));
-  beamTop.position.set(0, (GUN_Y + WZ + 12) / 2, 0);
-  const beamCone = add(new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.02, 12, 24, 1, true), bm(0.55)));
-  beamCone.position.set(0, WZ + 6, 0);
-  const spot = add(new THREE.Mesh(new THREE.CircleGeometry(0.4, 32), bm(0.95)));
-  spot.rotation.x = -Math.PI / 2;
-  spot.position.set(0, WZ + 0.03, 0);
+  const env = [[0.02, 0.02], [0.45, LID * 0.42], [0.62, LID * 0.62], [0.5, LID], [0.16, LID + 2.6], [0.8, LENS1], [0.14, LID + 13.7], [0.85, LENS2], [0.3, LID + 27.5], [0.05, CATHODE]];
+  const smooth = new THREE.SplineCurve(env.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(140).map((p) => [Math.max(0.02, p.x), p.y]);
+  const beamCore = add(lightShape(smooth.map(([r, y]) => [r * 0.35 + 0.02, y]), 0x59d8ff, 0.8, 3.5));
+  const beamSleeve = add(lightShape(smooth, 0x59d8ff, 0.2, 2));
+  beamCore.position.y = beamSleeve.position.y = WZ;
+  const spot = add(halo(0x9fe9ff, 1, 0.9, 3));
+  spot.position.set(0, WZ + 0.05, 0);
+  const source = add(halo(0x9fe9ff, 3, 0.8, 2.5));
+  source.position.set(0, WZ + CATHODE, 0);
+  // packets running down the column show which way the electrons go
+  const down = add(new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: glow(0xd6f6ff, 4), size: 0.22, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
+  down.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(60 * 3), 3));
+  down.frustumCulled = false;
   // signal electrons flying back up to the detectors
-  const sig = add(new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: 0x6dffb0, size: 0.18, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })));
+  const sig = add(new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: glow(0x4dffa0, 3), size: 0.13, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })));
   const NS = 120;
   sig.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NS * 3), 3));
-  const sigState = Array.from({ length: NS }, (_, i) => ({ t: i / NS, a: Math.random() * 7, r: 1.6 + Math.random() * 1.6 }));
+  sig.frustumCulled = false;
+  const sigState = Array.from({ length: NS }, (_, i) => ({ t: i / NS, a: Math.random() * 7, r: 1 + Math.random() * 1.6 }));
 
   const L = {
-    gun: label('electron gun (high voltage)'), lens: label('magnetic lenses'), obj: label('objective lens'),
+    gun: label('electron gun (high voltage)'), lens: label('magnetic lenses: iron and copper coils'), obj: label('objective lens'),
     det: label('signal detectors'), chamber: label('vacuum chamber (cut open)'), wafer: label('patterned wafer'),
-    loadlock: label('load lock: wafer in, air out'), console: label('operator console'),
+    loadlock: label('load lock: wafer in, air out'), column: label('electron column'), spot: label('focused spot'),
   };
-  L.gun.position.set(6, WZ + 63, 0);
-  L.lens.position.set(5.5, WZ + 36, 0);
-  L.obj.position.set(5, WZ + 9, 0);
-  L.det.position.set(4, WZ + 3, 3);
-  L.chamber.position.set(12, 4, 26);
+  L.gun.position.set(7.5, WZ + LID + 32, 0);
+  L.lens.position.set(9, WZ + LENS1, 0);
+  L.obj.position.set(8, WZ + 9.5, 0);
+  L.det.position.set(3.6, WZ + 2.2, 0);
+  L.chamber.position.set(18, 4, 26);
   L.wafer.position.set(-9, WZ + 0.5, 12);
-  L.loadlock.position.set(-40, 24, 6);
-  L.console.position.set(52, 30, 36);
+  L.loadlock.position.set(-38, 22, 6);
+  L.column.position.set(7, WZ + LID + 14, 0);
+  L.spot.position.set(1.8, WZ + 0.1, 1.4);
   Object.values(L).forEach((l) => scene.add(l));
 
-  return { root, G, mats, screenTex, waferTex, beamTop, beamCone, spot, sig, sigState, L };
+  return { root, G, mats, screenTex, wafer, beamCore, beamSleeve, down, spot, source, sig, sigState, CATHODE, L };
 }

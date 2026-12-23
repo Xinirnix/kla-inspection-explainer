@@ -2,7 +2,7 @@
 import { CHANNELS, SNR_MIN, WAFER_MM2 } from './model.js';
 
 const MUTED = '#8b94a3';
-const MONO = '10px "IBM Plex Mono", monospace';
+const MONO = '11px "IBM Plex Mono", monospace';
 
 function fit(canvas, w, h, raw = false) {
   const dpr = raw ? 1 : Math.min(window.devicePixelRatio, 2);
@@ -118,19 +118,20 @@ export function drawCoverage(canvas, { res, w = 272, h = 132 }) {
 }
 
 /** Pareto: true share (outline) vs what review reports (filled) with 95 % error bars. */
-export function drawPareto(canvas, { par, w = 272, h = 150 }) {
+export function drawPareto(canvas, { par, w = 272, h = 150, k = 1 }) {
   const g = fit(canvas, w, h);
   const cl = par.classes, bw = (w - 20) / cl.length;
-  const Y = (v) => h - 30 - (v / 0.5) * (h - 44);
-  g.font = MONO;
+  const foot = 18 * k, head = 22 * k;
+  const Y = (v) => h - foot - (v / 0.5) * (h - foot - head);
+  g.font = `${11 * k}px "IBM Plex Mono", monospace`; g.lineWidth = k;
   cl.forEach((c, i) => {
     const x = 10 + i * bw + bw * 0.2, ww = bw * 0.6;
     g.fillStyle = c.color; g.globalAlpha = 0.75;
     g.fillRect(x, Y(c.seen), ww, Y(0) - Y(c.seen)); g.globalAlpha = 1;
-    g.strokeStyle = '#e8ebf0'; g.setLineDash([3, 2]); g.strokeRect(x, Y(c.f), ww, Y(0) - Y(c.f)); g.setLineDash([]);
+    g.strokeStyle = '#e8ebf0'; g.setLineDash([3 * k, 2 * k]); g.strokeRect(x, Y(c.f), ww, Y(0) - Y(c.f)); g.setLineDash([]);
     g.strokeStyle = '#fff'; g.beginPath();
     g.moveTo(x + ww / 2, Y(Math.min(0.5, c.seen + c.err))); g.lineTo(x + ww / 2, Y(Math.max(0, c.seen - c.err))); g.stroke();
-    g.fillStyle = MUTED; g.save(); g.translate(x + ww / 2 - 3, h - 2); g.fillText(c.label.split(' ')[0], -ww / 2, 0); g.restore();
+    g.fillStyle = MUTED; g.textAlign = 'center'; g.fillText(c.label, x + ww / 2, h - 5 * k); g.textAlign = 'left';
   });
-  g.fillStyle = MUTED; g.fillText('- - true share   ▮ reported ± 95 %', 10, 12);
+  g.fillStyle = MUTED; g.fillText('- - true share  ▮ reported ± 95 %', 6 * k, 12 * k);
 }

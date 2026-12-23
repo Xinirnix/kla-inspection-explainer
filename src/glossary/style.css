@@ -1,13 +1,39 @@
 @import '../shared/base.css';
-.gl { max-width: 900px; margin: 0 auto; padding: 28px 24px 24px; }
+body { background: radial-gradient(1100px 520px at 12% -120px, rgba(44, 82, 140, 0.28), transparent 70%), var(--bg); background-repeat: no-repeat; }
+.gl { max-width: 960px; margin: 0 auto; padding: 28px 24px 24px; }
 .gl .top { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
-.gl h1 { margin: 0 0 10px; font-size: clamp(22px, 3vw, 32px); font-weight: 600; }
-.gl .lede { margin: 0 0 16px; color: #c3c9d3; line-height: 1.55; }
+.gl h1 { margin: 0 0 10px; font-size: clamp(23px, 3vw, 34px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.18; }
+.gl .lede { margin: 0 0 8px; color: #c3c9d3; line-height: 1.55; max-width: 72ch; font-size: 15px; }
 .chapter { font: 600 11px var(--mono); color: var(--cool); border: 1px solid rgba(95,211,255,.5); border-radius: 4px; padding: 3px 8px; text-transform: uppercase; letter-spacing: .06em; }
-.q { width: 100%; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--text); font: 14px var(--sans); margin-bottom: 18px; }
-.terms { margin: 0; display: flex; flex-direction: column; gap: 2px; }
-.term { padding: 12px 0; border-bottom: 1px solid var(--line); }
-.term dt { font-weight: 600; margin-bottom: 4px; }
-.term dd { margin: 0; color: #c3c9d3; line-height: 1.5; font-size: 14.5px; }
-.term a { color: var(--cool); white-space: nowrap; font-size: 13px; }
-.term:target { background: rgba(95,211,255,.06); }
+.find { position: sticky; top: 0; z-index: 2; padding: 12px 0 10px; background: linear-gradient(#0a0c10 88%, transparent); }
+.find .box { position: relative; }
+.q { width: 100%; padding: 12px 104px 12px 14px; background: #10151e; border: 1px solid rgba(255,255,255,.18); border-radius: 10px; color: var(--text); font: 16px var(--sans); }
+.q::-webkit-search-cancel-button { filter: invert(1); }
+#count { position: absolute; right: 38px; top: 50%; transform: translateY(-50%); font-size: 13px; color: #96a0af; pointer-events: none; }
+#letters { display: flex; gap: 2px; margin-top: 8px; }
+#letters button { flex: 1 1 0; min-width: 0; padding: 7px 0; border: 0; font: 600 13px var(--sans); color: #c3c9d3; }
+#letters button:hover:not(:disabled) { background: rgba(255,255,255,.08); }
+#letters button:disabled { color: #4d5666; cursor: default; }
+#letters button.on { background: rgba(95,211,255,.16); color: #fff; }
+.terms { margin: 0; }
+.group { display: grid; grid-template-columns: 56px minmax(0, 1fr); scroll-margin-top: 112px; padding: 10px 0; }
+.group[hidden], .term[hidden] { display: none; }
+.letter { position: sticky; top: 118px; align-self: start; font: 600 28px var(--sans); color: var(--cool); padding-top: 10px; }
+.term { display: grid; grid-template-columns: minmax(0, 1fr) 132px; grid-template-rows: auto 1fr; gap: 4px 28px; padding: 14px 0 16px; border-bottom: 1px solid var(--line); scroll-margin-top: 118px; }
+.term dt { font-weight: 600; font-size: 17px; line-height: 1.3; }
+.term dd { margin: 0; color: #c3c9d3; line-height: 1.55; font-size: 15px; max-width: 66ch; }
+.term dd.fig { grid-column: 2; grid-row: 1 / span 2; }
+.fig svg { display: block; width: 100%; border-radius: 8px; background: #0a101b; border: 1px solid var(--line); }
+.term dt { grid-column: 1; } .term dd:not(.fig) { grid-column: 1; } .fig.none { display: none; }
+.term a { color: var(--cool); white-space: nowrap; font-size: 14px; }
+.term mark { background: rgba(255,179,92,.35); color: #fff; border-radius: 3px; }
+.term:target, .term:has(:target) { background: rgba(95,211,255,.08); box-shadow: 0 0 0 10px rgba(95,211,255,.08); border-radius: 4px; }
+.none { color: #c3c9d3; }
+@media (max-width: 640px) {
+  .gl { padding: 18px 14px; }
+  .group { grid-template-columns: minmax(0, 1fr); } .letter { position: static; padding: 6px 0 0; font-size: 22px; }
+  .term { grid-template-columns: minmax(0, 1fr) 96px; gap: 4px 14px; }
+  .term dd:not(.fig) { grid-column: 1 / -1; } .term dd.fig { grid-row: 1; } .term dt { align-self: center; } .term dd { font-size: 14.5px; }
+  .group { scroll-margin-top: 134px; } .term { scroll-margin-top: 150px; }
+  #letters { flex-wrap: wrap; } #letters button { flex: 0 0 calc(100% / 13 - 2px); min-height: 34px; }
+}

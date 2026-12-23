@@ -67,8 +67,8 @@ export function drawTent(canvas, { res, hUm, dofNm, w = 272, h = 150 }) {
   g.fillStyle = '#ffb35c'; g.beginPath(); g.arc(X(0), Y(0) + 3, 3, 0, 7); g.fill();
   g.strokeStyle = '#3a4250'; g.lineWidth = 3; g.beginPath(); g.moveTo(10, Y(0) + 7); g.lineTo(w - 10, Y(0) + 7); g.stroke();
   g.font = MONO; g.fillStyle = MUTED;
-  g.fillText(`depth of focus ${dofNm} nm`, 12, Y(dofNm) - 4);
-  g.fillText('chuck', 12, h - 10);
+  g.fillText(`focus ${dofNm} nm`, 10, Y(dofNm) - 4);
+  g.textAlign = 'center'; g.fillText('chuck', w / 2, h - 2); g.textAlign = 'left';
   g.fillText(`−${span} mm`, 10, h - 2); g.textAlign = 'right'; g.fillText(`+${span} mm`, w - 10, h - 2); g.textAlign = 'left';
   g.fillStyle = '#ff6b8a'; g.textAlign = 'center'; g.fillText(res.rBadMm > 0 ? `out of focus Ø ${(2 * res.rBadMm).toFixed(1)} mm` : 'all in focus', w / 2, 12); g.textAlign = 'left';
 }
@@ -78,19 +78,19 @@ const COLORS = { front: '#5fd3ff', edge: '#ffb35c', back: '#b58cff', review: '#6
 export function drawGantt(canvas, { fl, w = 272, h = 132, window: win = 900 }) {
   const g = fit(canvas, w, h);
   const rows = ['front', 'edge', 'back', 'review'];
-  const X = (t) => 52 + (t / win) * (w - 56);
+  const X = (t) => 46 + (t / win) * (w - 80);
   g.font = MONO;
   rows.forEach((m, k) => {
     const y = 8 + k * 26;
     g.fillStyle = MUTED; g.fillText(m, 0, y + 12);
-    g.fillStyle = '#121a28'; g.fillRect(52, y, w - 56, 16);
+    g.fillStyle = '#121a28'; g.fillRect(46, y, w - 80, 16);
     for (const j of fl.jobs) for (const st of j.steps) {
       if (st.m !== m || st.start > win) continue;
       g.fillStyle = COLORS[m]; g.globalAlpha = j.i % 2 ? 0.55 : 0.9;
       g.fillRect(X(st.start), y + 1, Math.max(1, X(Math.min(win, st.end)) - X(st.start) - 1), 14);
       g.globalAlpha = 1;
     }
-    g.fillStyle = '#e8ebf0'; g.textAlign = 'right'; g.fillText(`${Math.round(fl.busy[m] * 100)}%`, w - 6, y + 12); g.textAlign = 'left';
+    g.fillStyle = '#e8ebf0'; g.textAlign = 'right'; g.fillText(`${Math.round(fl.busy[m] * 100)}%`, w - 2, y + 12); g.textAlign = 'left';
   });
-  g.fillStyle = MUTED; g.fillText(`first ${win / 60} min · each block is one wafer`, 52, h - 2);
+  g.fillStyle = MUTED; g.fillText(`first ${win / 60} min · one block = one wafer`, 46, h - 2);
 }

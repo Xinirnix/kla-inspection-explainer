@@ -2,7 +2,7 @@
 import { FIELD_NM } from './model.js';
 
 const MUTED = '#8b94a3';
-const MONO = '10px "IBM Plex Mono", monospace';
+const MONO = '11px "IBM Plex Mono", monospace';
 
 function fit(canvas, w, h) {
   const dpr = Math.min(window.devicePixelRatio, 2);
@@ -66,13 +66,13 @@ export function drawProfile(canvas, { res, pitch, w = 272, h = 90 }) {
   for (let i = 0; i < n; i++) { const v = img[row * n + i]; i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); }
   g.stroke();
   g.fillStyle = MUTED; g.font = MONO;
-  g.fillText(`pattern contrast ${(res.modulation * 100).toFixed(0)} % · resolution λ/2NA = ${res.resolution.toFixed(0)} nm`, 4, h - 3);
+  g.fillText(`contrast ${(res.modulation * 100).toFixed(0)} % · resolution λ/2NA ${res.resolution.toFixed(0)} nm`, 4, h - 3);
 }
 
 /** Wafer die map: dies, real defects found, and the expected nuisance at the threshold. */
-export function drawWaferMap(canvas, { found, nuisance, w = 512, h = 512, dark = false, scanned = 1 }) {
+export function drawWaferMap(canvas, { found, nuisance, w = 512, h = 512, dark = false, scanned = 1, dot = 1, bg = null }) {
   const g = fit(canvas, w, h);
-  g.fillStyle = dark ? '#060a12' : '#0b1220';
+  g.fillStyle = bg ?? (dark ? '#060a12' : '#0b1220');
   g.fillRect(0, 0, w, h);
   const cx = w / 2, cy = h / 2, r = Math.min(w, h) / 2 - 8;
   g.fillStyle = '#18233a';
@@ -99,11 +99,11 @@ export function drawWaferMap(canvas, { found, nuisance, w = 512, h = 512, dark =
   g.fillStyle = 'rgba(255,107,138,0.85)';
   for (let i = 0; i < nn; i++) {
     const a = rnd() * 7, rr = Math.sqrt(rnd()) * r * 0.98;
-    g.fillRect(cx + Math.cos(a) * rr - 1, cy + Math.sin(a) * rr - 1, 2.2, 2.2);
+    g.fillRect(cx + Math.cos(a) * rr - 1, cy + Math.sin(a) * rr - 1, 2.2 * dot, 2.2 * dot);
   }
   for (const f of found) {
     g.fillStyle = f.caught ? '#6dffb0' : 'rgba(255,255,255,0.25)';
-    g.beginPath(); g.arc(cx + f.x * r, cy + f.y * r, f.caught ? 4 : 3, 0, 7); g.fill();
+    g.beginPath(); g.arc(cx + f.x * r, cy + f.y * r, (f.caught ? 4 : 3) * dot, 0, 7); g.fill();
   }
   return k;
 }

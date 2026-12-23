@@ -13,11 +13,22 @@
       <header>
         <div class="top"><a class="hub-link" href="../">← All</a><span class="chapter">Comparison</span></div>
         <h1>Sensitivity costs speed. Every tool sits on its own curve.</h1>
-        <p class="lede">Each curve is computed live from the models on the other pages: every point is one setting of that tool's speed knob (pixel size, scan time or dose), plotted as the area it covers per hour against the smallest defect it still catches. Set what you need to find and how much area you must cover, and see which tools can do it.</p>
+        <p class="lede">Slow down and an inspector sees smaller defects. Speed up and it covers more wafer. Each line below is one tool's trade, computed live from the models on the other pages. Set what you need and see which tools reach it.</p>
       </header>
       <section class="grid">
-        <div class="plot"><canvas id="chart"></canvas><p class="busy" id="busy">computing curves…</p></div>
+        <div class="plot">
+          <div class="plot-head">
+            <p>Up: smaller defects. Right: more area per hour. Drag the white target.</p>
+            <div class="seg" data-seg="view" role="group" aria-label="Chart range"><button data-v="all">All tools</button><button data-v="wafer">Whole-wafer tools</button></div>
+          </div>
+          <canvas id="chart" role="img" aria-label="Smallest defect caught against area covered per hour, one line per inspection tool. The numbers are in the table below the chart."></canvas>
+          <p class="busy" id="busy">computing curves…</p>
+          <details class="more-info"><summary>Show the numbers as a table</summary><div class="tbl" id="table"></div></details>
+          <p class="fine">Curves are each page's default case: Surfscan, a particle on bare silicon; 39xx, a bridge on poly; Voyager, a defect on EUV resist; eSL10, a particle under the beam; Kronos, a short in bonded-wafer RDL; ICOS, foreign material on a package. Defect types differ, so this shows how each tool trades size for speed. It is not a head-to-head spec, and a tool that reaches the target must also fit the job named beside it. The 39xx line is a straight fit through simulated points. All model constants are <em class="assumed">[assumed]</em> as noted on each page.</p>
+        </div>
         <aside class="side">
+          <h2>What do you need?</h2>
+          <div class="presets" id="presets"></div>
           <label class="ctl">
             <span class="name">Defect you must catch <em id="v-need"></em></span>
             <input id="need" type="range" min="0" max="1000" step="1" />
@@ -27,9 +38,8 @@
             <input id="area" type="range" min="0" max="1000" step="1" />
             <span class="hint" id="h-area"></span>
           </label>
-          <h2>Can do it</h2>
+          <h2 id="v-title" aria-live="polite">Tools that reach it</h2>
           <ul id="verdict" class="verdict"></ul>
-          <p class="fine">Curves are each page's default case: Surfscan, a particle on bare silicon; 39xx, a bridge on poly; Voyager, a defect on EUV resist; eSL10, a particle under the beam; Kronos, a short in bonded-wafer RDL; ICOS, foreign material on a package. Defect types differ, so the curves compare how each tool trades size for speed, not a head-to-head spec. All model constants are <em class="assumed">[assumed]</em> as noted on each page.</p>
         </aside>
       </section>
     </main>

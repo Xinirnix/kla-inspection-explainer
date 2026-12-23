@@ -1,5 +1,5 @@
 // Canvases for the reticle inspection page.
-import { FIELD, scanTime, requal } from './model.js';
+import { FIELD, scanTime } from './model.js';
 
 const MUTED = '#8b94a3';
 const MONO = '10px "IBM Plex Mono", monospace';
@@ -13,7 +13,7 @@ function fit(canvas, w, h) {
   g.font = MONO;
   return g;
 }
-const DIES = { 1: [1, 1], 2: [1, 2], 4: [2, 2], 6: [2, 3] };
+export const DIES = { 1: [1, 1], 2: [1, 2], 4: [2, 2], 6: [2, 3] };
 
 /** The wafer: every field carries the reticle defect in the same die position. */
 export function drawRepeat(canvas, { diesPerField, prints, w = 272, h = 200 }) {
@@ -36,12 +36,8 @@ export function drawRepeat(canvas, { diesPerField, prints, w = 272, h = 200 }) {
   g.strokeStyle = 'rgba(255,255,255,0.3)'; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
 }
 
-/** Patch of mask pattern, the reference it is compared with, and the difference image. */
-export function drawCompare(canvas, { mode, curvy, dl, dMaskNm, pixelNm, res, w = 272, h = 104 }) {
-  const g = fit(canvas, w, h);
-  const pw = (w - 8) / 3, ph = h - 14;
-  const N = 36;                       // pixels across each panel
-  const cell = pw / N;
+/** The three patches of the comparison, N × N values each: mask image, reference, difference. */
+export function comparePatches({ mode, curvy, dl, dMaskNm, pixelNm, res }, N = 36) {
   let s = 7;
   const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647 - 0.5; };
   const pattern = (x, y) => {         // OPC-like lines, with serifs or curvy edges
@@ -49,29 +45,34 @@ export function drawCompare(canvas, { mode, curvy, dl, dMaskNm, pixelNm, res, w 
     const edge = curvy ? 0.06 * Math.sin(yy * 18) : (Math.abs(yy - 0.5) < 0.08 ? 0.06 : 0);
     return ((xx * 3 + edge) % 1) < 0.45 ? 1 : 0;
   };
-  const defR = (dMaskNm / pixelNm) / 2;
-  const panels = ['mask', mode === 'dd' ? 'other die' : 'rendered design', 'difference'];
-  for (let p = 0; p < 3; p++) {
-    const x0 = p * (pw + 4);
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      const base = pattern(x + 0.5, y + 0.5);
-      const isEdge = Math.abs(pattern(x - 0.5, y + 0.5) - pattern(x + 1.5, y + 0.5)) > 0;
-      const defect = Math.hypot(x - N * 0.55, y - N * 0.5) < Math.max(0.5, defR) ? Math.min(1, res.sig * 1.2) : 0;
-      let v;
-      if (p === 0) v = base + defect * (base ? -1 : 1) + rnd() * 0.1;
-      else if (p === 1) v = base + rnd() * 0.1 + (mode === 'ddb' && isEdge ? rnd() * (curvy ? 1.2 : 0.8) * (dl ? 0.5 : 1) : 0);
-      else {
-        const d = Math.abs(defect + rnd() * 0.14 + (mode === 'ddb' && isEdge ? rnd() * (curvy ? 1.2 : 0.8) * (dl ? 0.5 : 1) : 0));
-        g.fillStyle = d > res.cut ? `rgba(255,107,138,${Math.min(1, d)})` : `rgba(255,255,255,${d * 0.8})`;
-        g.fillRect(x0 + x * cell, y * (ph / N), cell + 0.3, ph / N + 0.3);
-        continue;
-      }
-      const c = Math.round(Math.max(0, Math.min(1, v)) * 200 + 20);
-      g.fillStyle = `rgb(${c},${c},${Math.min(255, c + 20)})`;
-      g.fillRect(x0 + x * cell, y * (ph / N), cell + 0.3, ph / N + 0.3);
-    }
-    g.fillStyle = MUTED; g.fillText(panels[p], x0, h - 2);
+  const defR = Math.max(0.75, dMaskNm / pixelNm);
+  const render = mode === 'ddb' ? (curvy ? 1.2 : 0.8) * (dl ? 0.5 : 1) : 0;
+  const out = [[], [], []];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const base = pattern(x + 0.5, y + 0.5);
+    const isEdge = pattern(x - 0.5, y + 0.5) !== pattern(x + 1.5, y + 0.5);
+    const defect = Math.hypot(x - N * 0.55, y - N * 0.5) < defR ? res.sig : 0;
+    const err = isEdge ? rnd() * render : 0;               // rendering error lives at the edges
+    out[0].push(base + defect * (base ? -1 : 1) + rnd() * 0.1);
+    out[1].push(base + rnd() * 0.1 + err);
+    out[2].push(Math.abs(defect + rnd() * 0.14 + err));
   }
+  return out;
+}
+/** Patch of mask pattern, the reference it is compared with, and the difference image. */
+export function drawCompare(canvas, { patches, mode, res, w = 272, h = 104 }) {
+  const g = fit(canvas, w, h);
+  const pw = (w - 8) / 3, ph = h - 14, N = Math.sqrt(patches[0].length), cw = pw / N, ch = ph / N;
+  const names = ['mask', mode === 'dd' ? 'other die' : 'design', 'difference'];
+  patches.forEach((arr, p) => {
+    const x0 = p * (pw + 4);
+    arr.forEach((v, i) => {
+      if (p === 2) g.fillStyle = v > res.cut ? `rgba(255,107,138,${Math.min(1, 0.4 + v)})` : `rgba(255,255,255,${v * 0.8})`;
+      else { const c = Math.round(Math.max(0, Math.min(1, v)) * 200 + 20); g.fillStyle = `rgb(${c},${c},${Math.min(255, c + 20)})`; }
+      g.fillRect(x0 + (i % N) * cw, Math.floor(i / N) * ch, cw + 0.3, ch + 0.3);
+    });
+    g.fillStyle = MUTED; g.fillText(names[p], x0, h - 2);
+  });
 }
 
 /** Hours per mask and smallest defect caught, against pixel size. */
@@ -80,7 +81,7 @@ export function drawTime(canvas, { pixelNm, w = 272, h = 130 }) {
   const p0 = 25, p1 = 130;
   const X = (p) => 24 + ((p - p0) / (p1 - p0)) * (w - 30);
   const Yt = (hh) => 8 + (1 - Math.min(1, hh / 8)) * (h - 28);
-  const Yd = (d) => 8 + (1 - Math.min(1, d / 60)) * (h - 28);
+  const Yd = (d) => 8 + (1 - Math.min(1, d / 90)) * (h - 28);
   g.strokeStyle = '#5fd3ff'; g.lineWidth = 1.6; g.beginPath();
   for (let p = p0; p <= p1; p += 1) { const y = Yt(scanTime({ pixelNm: p }).hours); p === p0 ? g.moveTo(X(p), y) : g.lineTo(X(p), y); }
   g.stroke();
@@ -88,9 +89,10 @@ export function drawTime(canvas, { pixelNm, w = 272, h = 130 }) {
   for (let p = p0; p <= p1; p += 1) { const y = Yd(scanTime({ pixelNm: p }).minDefect); p === p0 ? g.moveTo(X(p), y) : g.lineTo(X(p), y); }
   g.stroke();
   g.strokeStyle = '#fff'; g.lineWidth = 1; g.beginPath(); g.moveTo(X(pixelNm), 4); g.lineTo(X(pixelNm), h - 18); g.stroke();
-  g.fillStyle = MUTED; for (const p of [30, 50, 70, 90, 110, 130]) g.fillText(String(p), X(p) - 8, h - 3);
-  g.fillStyle = '#5fd3ff'; g.fillText('hours per mask (0–8)', w - 140, 16);
-  g.fillStyle = '#ffb35c'; g.fillText('smallest defect (0–60 nm)', w - 140, 28);
+  g.fillStyle = MUTED; for (const p of [30, 50, 70, 90, 110, 130]) g.fillText(String(p), Math.min(X(p) - 8, w - 19), h - 3);
+  g.fillStyle = 'rgba(11,15,23,0.85)'; g.fillRect(w - 154, 6, 154, 26);
+  g.fillStyle = '#5fd3ff'; g.fillText('hours per mask (0–8)', w - 152, 16);
+  g.fillStyle = '#ffb35c'; g.fillText('smallest defect (0–90 nm)', w - 152, 28);
 }
 
 /** One week on the scanner: re-inspections, a new particle, and the wafers it touches. */
