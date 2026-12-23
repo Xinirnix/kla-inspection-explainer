@@ -11,7 +11,7 @@ export const MATERIALS = [
   ['base_iso', { color: 0x2a303b, roughness: 0.5, metalness: 0.5 }],
   ['base_lamp', { color: 0x262c36, roughness: 0.4, metalness: 0.5 }],
   ['base_condenser', { color: 0x10141a, roughness: 0.1, metalness: 0.5 }],
-  ['base_', { color: 0xd9dee5, roughness: 0.55, metalness: 0.1 }],
+  ['base_', { color: 0x76828f, roughness: 0.5, metalness: 0.25 }],
   ['stage_x_pin', { color: 0xffb35c, roughness: 0.4, metalness: 0.4 }],
   ['stage_', { color: 0x3a4250, roughness: 0.45, metalness: 0.65 }],
   ['head_objective', { color: 0x1b1f26, roughness: 0.25, metalness: 0.8 }],

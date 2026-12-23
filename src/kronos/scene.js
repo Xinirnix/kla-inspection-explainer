@@ -14,7 +14,7 @@ export const MATERIALS = [
   ['base_iso', { color: 0x2a303b, roughness: 0.5, metalness: 0.5 }],
   ['base_rail', { color: 0xa7b0bd, roughness: 0.28, metalness: 0.9 }],
   ['base_zrail', { color: 0x3a4250, roughness: 0.4, metalness: 0.7 }],
-  ['base_', { color: 0xd9dee5, roughness: 0.55, metalness: 0.1 }],
+  ['base_', { color: 0x76828f, roughness: 0.5, metalness: 0.25 }],
   ['stage_x_chuck', { color: 0x2b313c, roughness: 0.35, metalness: 0.7 }],
   ['stage_', { color: 0x3a4250, roughness: 0.45, metalness: 0.65 }],
   ['frame_ring', { color: 0xb9c1cc, roughness: 0.3, metalness: 0.9 }],

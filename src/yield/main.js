@@ -10,7 +10,7 @@ const $ = (id) => document.getElementById(id);
 const state = { d0: 0.1, area: 100, cluster: 'on', k: 3, shift: 1.6, f: 0.25, w: 3, exc: 0.1, wafer: 5000 };
 let ym, cl, sm, co, best;
 
-const V = createViewer($('app'), { fov: 30 });
+const V = createViewer($('app'), { fov: 30, floor: false });
 V.controls.minDistance = 10;
 V.controls.maxDistance = 400;
 const screenCanvas = document.createElement('canvas'); screenCanvas.width = 640; screenCanvas.height = 400;
