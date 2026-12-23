@@ -15,7 +15,7 @@ function fit(canvas, w, h) {
   return g;
 }
 
-/** Wafer map: square dies, a die is dead if a killer defect lands on it. Returns the counted yield. */
+/** Wafer map: square dies, a die is dead if a killer defect lands on it. Returns the counted yield and the dies. */
 export function drawWafer(canvas, { areaMm2, pts, w = 272, h = 220 }) {
   const g = fit(canvas, w, h);
   const R = WAFER_MM / 2, Ru = R - EDGE_MM, k = (h / 2 - 4) / R, cx = w / 2, cy = h / 2;
@@ -23,6 +23,7 @@ export function drawWafer(canvas, { areaMm2, pts, w = 272, h = 220 }) {
   g.fillStyle = '#18233a'; g.beginPath(); g.arc(cx, cy, R * k, 0, 7); g.fill();
   const n = Math.ceil(R / s) + 1;
   let total = 0, dead = 0;
+  const dies = [];
   const hit = new Set(pts.map(([x, y]) => `${Math.floor(x / s)},${Math.floor(y / s)}`));
   for (let i = -n; i < n; i++) for (let j = -n; j < n; j++) {
     const x0 = i * s, y0 = j * s;
@@ -31,6 +32,7 @@ export function drawWafer(canvas, { areaMm2, pts, w = 272, h = 220 }) {
     total++;
     const bad = hit.has(`${i},${j}`);
     if (bad) dead++;
+    dies.push([x0 + s / 2, y0 + s / 2, bad]);
     g.fillStyle = bad ? 'rgba(255,107,138,0.55)' : GOOD;
     const gap = Math.min(0.8, s * k * 0.08);
     g.fillRect(cx + x0 * k + gap, cy - (y0 + s) * k + gap, s * k - 2 * gap, s * k - 2 * gap);
@@ -38,7 +40,7 @@ export function drawWafer(canvas, { areaMm2, pts, w = 272, h = 220 }) {
   g.fillStyle = '#fff';
   for (const [x, y] of pts) { g.beginPath(); g.arc(cx + x * k, cy - y * k, 1.3, 0, 7); g.fill(); }
   g.strokeStyle = 'rgba(255,255,255,0.3)'; g.beginPath(); g.arc(cx, cy, R * k, 0, 7); g.stroke();
-  return { total, dead };
+  return { total, dead, dies };
 }
 
 /** Control chart: defects per inspected wafer, the limit, and the start of the excursion. */
@@ -63,7 +65,7 @@ export function drawControl(canvas, { series, ucl, mean, start, w = 272, h = 170
   g.fillStyle = MUTED; g.fillText('mean', L + 2, Y(mean) + 11);
   g.fillText('0', 18, B + 3); g.fillText(`${Math.round(ymax)}`, 2, T + 6);
   g.fillText('inspected wafer →', L, h - 4);
-  g.fillStyle = BAD; g.fillText('tool goes bad', X(start) + 3, T + 10);
+  g.fillStyle = BAD; g.fillText('tool goes bad', Math.min(X(start) + 3, w - 80), T + 6);
   return first < 0 ? null : first - start + 1;
 }
 
@@ -74,12 +76,10 @@ export function drawLots(canvas, { f, perLot: wpl, s, seed = 5, w = 272, h = 120
   const X = (t) => L + (t / hours) * (Rr - L);
   const r = rng(seed);
   let caught = -1;
-  // accumulate a sampling pattern; with fraction f, every 1/f-th lot (deterministic, as fabs do)
-  const every = Math.max(1, Math.round(1 / f));
   for (let i = 0; i < n; i++) {
     const t = (i + 0.5) * (hours / n);
     const bad = t > start && (caught < 0 || t < caught);
-    const sampled = i % every === 0;
+    const sampled = Math.floor((i + 1) * f + 1e-9) > Math.floor(i * f + 1e-9);   // spread evenly at the chosen share
     const x = X(t), y = 34;
     g.fillStyle = bad ? 'rgba(255,107,138,0.75)' : GOOD;
     g.fillRect(x - 2, y, 4, 22);
@@ -121,7 +121,7 @@ export function drawCost(canvas, { o, f, best, w = 272, h = 180 }) {
   g.fillStyle = ORANGE; g.beginPath(); g.arc(X(f), Y(cur.total), 4, 0, 7); g.fill();
   if (best) { g.strokeStyle = '#7cf29a'; g.beginPath(); g.arc(X(best.f), Y(monthlyCost({ ...o, f: best.f }).total), 6, 0, 7); g.stroke(); }
   g.fillStyle = MUTED;
-  for (const x of [0.05, 0.1, 0.25, 0.5, 1]) g.fillText(`${Math.round(x * 100)}%`, X(x) - 8, B + 12);
+  for (const x of [0.05, 0.1, 0.25, 0.5, 1]) g.fillText(`${Math.round(x * 100)}%`, Math.min(X(x) - 8, w - 25), B + 12);
   g.fillText('lots sampled', Rr - 70, B + 24);
   g.fillText(`$${(ymax / 1e3).toFixed(0)}k`, 0, T + 6); g.fillText('0', 24, B + 3);
   const lx = (L + Rr) / 2 - 30;

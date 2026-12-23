@@ -4,4 +4,5 @@ export default {
   tags: ['Overview', 'Process flow', 'Yield'],
   thumb: 'thumbs/journey.jpg',
   order: 1,
+  group: 'start',
 };

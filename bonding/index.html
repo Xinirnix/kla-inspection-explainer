@@ -24,7 +24,7 @@
 
     <aside class="readout">
       <section data-step="0">
-        <h2>Bottom pads (copper) and top pads (outline)</h2>
+        <h2>Copper pads, top wafer outlined</h2>
         <canvas id="pads"></canvas>
         <canvas id="mmap"></canvas>
         <dl>
@@ -52,6 +52,7 @@
           <dt>Optical blur (0.61 λ/NA)</dt><dd id="r-blur"></dd>
           <dt>Overlay precision (3σ)</dt><dd id="r-iprec"></dd>
           <dt>Best λ here</dt><dd id="r-ibest"></dd>
+          <dt>Precision there</dt><dd id="r-ibestp"></dd>
         </dl>
       </section>
       <section data-step="3">
@@ -60,12 +61,12 @@
         <dl>
           <dt>Void diameter</dt><dd id="r-vd"></dd>
           <dt>Void vs particle size</dt><dd id="r-vx"></dd>
-          <dt>10 mm dies lost</dt><dd id="r-dies"></dd>
+          <dt>10 mm dies lost, mean</dt><dd id="r-dies"></dd>
           <dt>Seen in the thickness map</dt><dd id="r-seen"></dd>
         </dl>
       </section>
       <section>
-        <p class="fine">KLA states: PWG5™ with XT option measures full-wafer dense shape, flatness and dual-sided nanotopography of extra-thick wafers for W2W bonding: pre-bonding incoming shape, post-bonding shape engineering, post-bonding large void detection, bonding chuck hotspot detection and tool monitoring. irArcher® 007 measures W2W overlay with SWIR illumination through the substrate on pre-grind bonded wafers, with a fast focus system and handling of high-bow bonded wafers. The bonder is shown for context and is not a KLA tool. Stoney’s equation, the bonded-plate run-out (t/2)·Δκ and the Tong–Gösele void radius are textbook physics; pad sizes, film thickness, the feed-forward efficiency, camera, NA, photon budget, surface energies and map noise are <em class="assumed">[assumed]</em>.</p>
+        <p class="fine">KLA states: PWG5™ with XT option measures full-wafer dense shape, flatness and dual-sided nanotopography of extra-thick wafers for W2W bonding: pre-bonding incoming shape, post-bonding shape engineering, post-bonding large void detection, bonding chuck hotspot detection and tool monitoring. irArcher® 007 measures W2W overlay with SWIR illumination through the substrate on pre-grind bonded wafers, with a fast focus system and handling of high-bow bonded wafers. The bonder is shown for context and is not a KLA tool. Bow and void height are exaggerated in the 3D view. Stoney’s equation, the bonded-plate run-out (t/2)·Δκ and the Tong–Gösele void radius are textbook physics; pad sizes, film thickness, the feed-forward efficiency, camera, NA, photon budget, surface energies and map noise are <em class="assumed">[assumed]</em>.</p>
       </section>
     </aside>
 

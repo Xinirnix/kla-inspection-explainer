@@ -40,7 +40,7 @@ export function throughput({ dieMm, flow = 'w2t', lgc = true }) {
 // Intrinsic absorption coefficient of crystalline Si at 300 K, cm^-1 (Green 2008 tabulation, rounded).
 const SI_ALPHA = [
   [600, 4140], [700, 1900], [800, 850], [850, 535], [900, 306], [950, 157], [1000, 64], [1050, 16.3],
-  [1100, 3.5], [1150, 0.32], [1200, 0.022], [1250, 0.002], [1700, 0.0005],
+  [1100, 3.5], [1150, 0.68], [1200, 0.022], [1250, 0.001], [1300, 4.5e-5], [1700, 1e-7],
 ];
 export function alphaSi(lnm, dopingCm3 = 1e15) {
   let a;
@@ -51,8 +51,8 @@ export function alphaSi(lnm, dopingCm3 = 1e15) {
     const t = (lnm - l0) / (l1 - l0);
     a = Math.exp(Math.log(a0) * (1 - t) + Math.log(a1) * t);
   }
-  // free-carrier absorption grows with doping and λ²  (α_fc ≈ 1e-18 · N · λ[µm]²  [assumed coefficient])
-  return a + 1e-18 * dopingCm3 * (lnm / 1000) ** 2;
+  // free-carrier absorption grows with doping and λ²  (α_fc ≈ 2.6e-18 · N · λ[µm]², p-type fit by Green)
+  return a + 2.6e-18 * dopingCm3 * (lnm / 1000) ** 2;
 }
 export const SENSORS = {
   si: { label: 'Silicon camera', qe: (l) => (l < 400 ? 0 : l < 700 ? 0.7 : Math.max(0, 0.7 * (1 - (l - 700) / 420))) },   // [assumed] typical curve

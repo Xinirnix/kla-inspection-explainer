@@ -2,8 +2,9 @@ import '../shared/story.css';
 import './style.css';
 import * as THREE from 'three';
 import { createViewer, createStory } from '../shared/viewer.js';
-import { throughput, seeThrough, coverage, sortCost, bestCut, FLOWS, SENSORS, SNR_MIN } from './model.js';
-import { buildScene, X, HOLD_Y, WAFER_Y, TAPE_Y } from './scene.js';
+import { throughput, seeThrough, coverage, sortCost, bestCut, FLOWS, SENSORS, DEFECTS } from './model.js';
+import { buildScene, X, HOLD_Y, WAFER_Y, TAPE_Y, TRAY_Y, BIN_FLOOR, DIE_T } from './scene.js';
+import { onTape, TAPE_LEN, TAPE_PITCH } from '../icos/tape.js';
 import { drawStations, drawSpectrum, drawSidewall, drawNet, drawRows, drawSort } from './charts.js';
 
 const $ = (id) => document.getElementById(id);
@@ -14,13 +15,31 @@ const state = {
 let tp, see, cov, so, best, dprime;
 
 const V = createViewer($('app'), { fov: 30 });
-V.controls.minDistance = 3;
+V.camera.near = 0.05;
+V.camera.updateProjectionMatrix();
+V.controls.minDistance = 1;
+Object.assign(V.key.shadow.camera, { left: -80, right: 80, top: 60, bottom: -60, far: 320 });
+V.key.position.set(35, 130, 95);
+V.scene.fog.near = 260; V.scene.fog.far = 700;
 V.controls.maxDistance = 400;
 const screenCanvas = document.createElement('canvas');
-screenCanvas.width = 640; screenCanvas.height = 400;
+screenCanvas.width = 1280; screenCanvas.height = 800;
 const waferCanvas = document.createElement('canvas');
 const S = await buildScene(V.scene, { screenCanvas, waferCanvas });
 window.__dbg = { S, V };
+
+// phones see a narrower, taller cut of the scene
+const cam = (desk, phone) => (matchMedia('(max-width: 900px)').matches ? phone : desk);
+/** Camera straight in front of the console screen; right/up shift the screen on the page to clear the title. */
+function screenCam(dist, right = 0, up = 0) {
+  const o = S.root.getObjectByName('console_screen');
+  S.root.updateMatrixWorld(true);
+  const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
+  const n = new THREE.Vector3().fromBufferAttribute(o.geometry.attributes.normal, 0).transformDirection(o.matrixWorld);
+  const side = new THREE.Vector3(0, 1, 0).cross(n).normalize(), top = n.clone().cross(side);
+  const t = c.addScaledVector(side, -right).addScaledVector(top, -up);
+  return [t.clone().addScaledVector(n, dist).toArray(), t.toArray()];
+}
 
 const CH = 'Die sorting · ICOS F260';
 const steps = [
@@ -29,35 +48,40 @@ const steps = [
     title: 'Every die, every side, 40,000 times an hour',
     sub: 'After dicing, wafer-level packages and bare dies sit on tape in a metal frame. The F260 picks each one, inspects it on all six sides and places it on tape, or rejects it. KLA quotes up to 40,000 units per hour for dies from 0.5 to 10 mm.',
     prompt: 'Make the <b>die</b> bigger: more camera tiles per face, and at some point a camera, not the picker, sets the pace.',
-    cam: [[12, 78, 138], [10, 2, 0]],
+    cam: cam([[-15, 60, 98], [-19, 10, 0]], [[-20, 58, 92], [-24, 9, 0]]),
+    mode: 'full',
   },
   {
     short: 'SWIR', chapter: CH,
     title: 'Silicon is glass for short-wave infrared',
-    sub: 'Dicing can leave hairline cracks in the sidewall, too fine for an electrical test. Silicon absorbs visible and near-IR light within microns, but beyond its 1.1 µm band edge the light goes straight through. KLA’s SWIR module uses that to look through the die and see the crack edge to edge.',
+    sub: 'Dicing can leave hairline cracks in the sidewall, too fine for an electrical test. Silicon absorbs visible light within microns and most near-IR within tens to hundreds of microns, but beyond its 1.1 µm band edge the light goes straight through. KLA’s SWIR module uses that to look through the die and see the crack edge to edge.',
     prompt: 'Slide the <b>wavelength</b> down to near-IR and the crack disappears. Try a <b>silicon camera</b>, a thicker <b>path</b> or <b>heavy doping</b>.',
-    cam: [[X.swir + 15, 20, 24], [X.swir + 3, HOLD_Y - 1.5, 0]],
+    cam: cam([[X.swir + 1.85, HOLD_Y + 0.62, 1.95], [X.swir, HOLD_Y + 0.02, 0]], [[X.swir + 1.3, HOLD_Y + 0.42, 1.4], [X.swir, HOLD_Y, 0]]),
+    mode: 'swir',
   },
   {
     short: 'Six sides', chapter: CH,
     title: 'Each defect has a side it shows on',
     sub: 'Visible-light cameras see chipping and damage on the top and bottom faces. Sidewall cracks need the SWIR view. Cracks at the edge of a laser-grooved low-k stack hide under the surface, so KLA offers a dedicated laser groove crack module for them.',
-    prompt: 'Switch <b>modules</b> off one by one and watch which defects start to escape.',
-    cam: [[X.swir + 4, 36, 52], [X.swir + 8, 3, 0]],
+    prompt: 'Every die here carries a defect. Switch <b>modules</b> off one by one and watch which ones start to escape.',
+    cam: cam([[X.swir + 9, 20, 38], [X.swir + 1.5, 6.6, 0]], [[X.swir + 9, 20, 36], [X.swir + 0.5, 7, 0]]),
+    mode: 'stations',
   },
   {
     short: 'Decide', chapter: CH,
     title: 'Overkill or underkill: where to set the cut',
     sub: 'Every die gets a crack score. Good dies score low but not zero (saw marks, edge texture), and cracked dies score high. Set the cut low and good dies are thrown away (overkill). Set it high and cracked dies ship (underkill). KLA calls the F260’s rates near-zero for both.',
     prompt: 'Move the <b>cut</b>, then change what a good die is worth and what a field failure costs. <b>Set cheapest</b> finds the balance.',
-    cam: [[-50, 42, 104], [-74, 28, 36]],
+    cam: cam(screenCam(47, 1.8, -2.4), screenCam(42)),
+    mode: 'full',
   },
 ];
 const story = createStory(steps, {
   flyTo: V.flyTo,
   onChange: (i) => {
-    const show = [['frame', 'top', 'pick', 'bot', 'swir', 'lgc', 'out', 'rej'], ['swir'], ['bot', 'swir', 'lgc', 'top'], ['console']][i];
+    const show = [['frame', 'top', 'pick', 'bot', 'swir', 'lgc', 'out', 'rej'], ['lin', 'lout', 'body'], ['bot', 'swir', 'lgc', 'die'], []][i];
     Object.entries(S.L).forEach(([k, l]) => { l.element.style.opacity = show.includes(k) ? 1 : 0; });
+    setMode(steps[i].mode);
     changed();
   },
 });
@@ -155,9 +179,9 @@ function changed() {
   S.G.cam_top.visible = state.mods.top;
   S.G.cam_bot.visible = state.mods.bot;
   S.G.swir.visible = state.mods.swir;
-  const sz = Math.max(0.35, state.die / 10);
-  S.die.scale.set(sz, 0.08, sz);
-  S.irMat.color.set(see.seen ? 0xb26bff : 0x4a2a66);
+  S.L.out.element.textContent = state.flow === 'w2tray' ? 'tray output' : 'tape output';
+  S.L.lin.element.textContent = `${state.lnm} nm light in`;
+  S.L.lout.element.textContent = see.seen ? 'camera sees the crack' : 'camera: crack lost';
   drawScreen();
 }
 
@@ -170,7 +194,7 @@ function drawWafer() {
   const pmm = W / 300, pitch = Math.max(2, state.die + 0.06) * pmm;
   g.strokeStyle = 'rgba(10,14,24,0.9)'; g.lineWidth = Math.max(1, 0.4 * pmm * (pitch > 6 ? 1 : 0.5));
   for (let x = W / 2 % pitch; x < W; x += pitch) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, W); g.stroke(); g.beginPath(); g.moveTo(0, x); g.lineTo(W, x); g.stroke(); }
-  if (pitch > 8) {
+  if (pitch > 5) {
     g.fillStyle = 'rgba(217,163,92,0.55)';
     for (let y = W / 2 % pitch; y < W; y += pitch) for (let x = W / 2 % pitch; x < W; x += pitch) g.fillRect(x + pitch * 0.2, y + pitch * 0.2, pitch * 0.6, pitch * 0.6);
   }
@@ -183,80 +207,194 @@ function drawWafer() {
 let good = 0, rej = 0;
 function drawScreen() {
   const g = screenCanvas.getContext('2d');
+  g.setTransform(2, 0, 0, 2, 0, 0);
   g.fillStyle = '#060a12'; g.fillRect(0, 0, 640, 400);
-  g.fillStyle = '#5fd3ff'; g.font = '600 22px "IBM Plex Mono", monospace';
-  g.fillText(`ICOS F260 · ${FLOWS[state.flow].label.toUpperCase()}`, 22, 40);
-  g.font = '500 20px "IBM Plex Mono", monospace';
-  [['UPH', Math.round(tp.uph).toLocaleString('en-US')], ['DIE', `${state.die.toFixed(1)} mm`], ['OVERKILL', `${Math.round(so.overkill)} ppm`], ['UNDERKILL', `${Math.round(so.underkill)} ppm`], ['CUT', state.cut.toFixed(2)]]
-    .forEach(([k, v], i) => { g.fillStyle = '#8b94a3'; g.fillText(k, 30, 96 + i * 56); g.fillStyle = '#e8ebf0'; g.fillText(v, 30, 120 + i * 56); });
-  g.fillStyle = '#8b94a3'; g.fillText('THIS RUN', 360, 96);
-  g.fillStyle = '#6dffb0'; g.fillText(`GOOD   ${good}`, 360, 130);
-  g.fillStyle = '#ff6b8a'; g.fillText(`REJECT ${rej}`, 360, 160);
+  g.fillStyle = '#5fd3ff'; g.font = '600 24px "IBM Plex Mono", monospace';
+  g.fillText(`ICOS F260 · ${FLOWS[state.flow].label.toUpperCase()}`, 22, 42);
   const m = document.createElement('canvas');
-  drawSort(m, { dprime, cut: state.cut, o: { dprime, defectPpm: DEFECT_PPM, dieUsd: state.usd, escapeUsd: state.esc }, best, w: 250, h: 150 });
-  g.drawImage(m, 360, 190, 250, 150);
+  drawSort(m, { dprime, cut: state.cut, o: { dprime, defectPpm: DEFECT_PPM, dieUsd: state.usd, escapeUsd: state.esc }, best, w: 272, h: 208, dpr: 3 });
+  g.drawImage(m, 14, 66, 408, 312);
+  const num = (v) => Math.round(v).toLocaleString('en-US');
+  [['UPH', num(tp.uph), '#e8ebf0'], ['OVERKILL', `${num(so.overkill)} ppm`, so.overkill > 1000 ? '#ff6b8a' : '#6dffb0'], ['UNDERKILL', `${num(so.underkill)} ppm`, so.underkill > 30 ? '#ff6b8a' : '#6dffb0'], ['COST / M DIES', usd(so.cost), '#e8ebf0']]
+    .forEach(([k, v, c], i) => {
+      g.font = '500 16px "IBM Plex Mono", monospace'; g.fillStyle = '#8b94a3'; g.fillText(k, 446, 92 + i * 76);
+      g.font = '600 25px "IBM Plex Mono", monospace'; g.fillStyle = c; g.fillText(v, 446, 122 + i * 76);
+    });
   S.screenTex.needsUpdate = true;
 }
 
 // ---------- animation: one die per cycle, slowed down so the eye can follow ----------
-const CYCLE = 6;           // seconds per die on screen [display only]
-const lerp = (a, b, t) => a + (b - a) * Math.min(1, Math.max(0, t));
-const ease = (t) => (t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t));
-let clock = 0, lastCycle = -1, bad = false, idx = 0;
+const lerp = THREE.MathUtils.lerp;
+const ease = (t) => t * t * (3 - 2 * t);
+const rand = (a) => (Math.random() * 2 - 1) * a;
+const REACH = S.CUP_Y;                                    // height of a held die's top with the nozzle up
+const HOLD = HOLD_Y + DIE_T / 2 - REACH;                  // nozzle offset at a station
+const P = { x: X.frame, y: 0, held: false, top: 0, bot: 0, lgc: 0, ir: 0 };
+const tapeParts = [], outTray = [], bin = [], falling = [];
+let mode = 'full', run = null, dt = 0, clock = 0, idx = 0, defect = null, status = '', tapePos = 0, tapeTodo = 0;
+for (let s = TAPE_PITCH; s < TAPE_LEN; s += TAPE_PITCH) tapeParts.push({ s, bad: false });
+
+function* move(sec, fn) { let t = 0; do { t += dt / sec; fn(Math.min(1, t)); yield; } while (t < 1); }
+const goTo = (sec, x, y) => { const x0 = P.x, y0 = P.y; return move(sec, (t) => { P.x = lerp(x0, x, ease(t)); P.y = lerp(y0, y, ease(t)); }); };
+/** Is this defect type caught by one module (more likely than not, by the coverage model)? */
+const catches = (m) => defect && state.mods[m] && defect.p[m] * ((m === 'swir' || m === 'lgc') && !see.seen ? 0.15 : 1) > 0.5;
+
+function newDie(always) {
+  idx++;
+  defect = always || idx % 3 === 0 ? DEFECTS[idx % DEFECTS.length] : null;
+  status = 'found';
+}
+function* station(key, x) {
+  if (!state.mods[key]) return;
+  yield* goTo(Math.abs(P.x - x) > 14 ? 0.7 : 0.4, x, 0);        // travel high, above the cameras
+  yield* goTo(0.25, x, HOLD);
+  yield* move(key === 'swir' ? 1.1 : 0.6, (t) => { P[key === 'swir' ? 'ir' : key] = Math.sin(t * Math.PI); if (t > 0.5 && catches(key)) status = 'caught'; });
+  yield* goTo(0.2, x, 0);
+}
+function* sortDie() {
+  yield* station('bot', X.bot);
+  yield* station('swir', X.swir);
+  yield* station('lgc', X.lgc);
+  if (defect && status !== 'caught') status = 'escapes';
+  if (status === 'caught' && defect) {
+    yield* goTo(0.45, X.rej, 0);
+    yield* goTo(0.2, X.rej, 4.4 - REACH);
+    P.held = false; rej++;
+    falling.push({ p: new THREE.Vector3(X.rej, 4.3, 0), v: new THREE.Vector3(rand(1.5), 0, rand(4)), e: new THREE.Euler(), w: [rand(5), rand(4), rand(5)] });
+  } else {
+    const tray = state.flow === 'w2tray';
+    if (tray && outTray.length >= 60) outTray.length = 0;
+    const xo = tray ? X.trayOut + (outTray.length % 12 - 5.5) * TAPE_PITCH : X.tape;
+    yield* goTo(0.6, xo, 0);
+    yield* goTo(0.25, xo, (tray ? TRAY_Y : TAPE_Y) + DIE_T - REACH);
+    P.held = false; good++;
+    if (tray) outTray.push(!!defect); else { tapeParts.push({ s: 0, bad: !!defect }); tapeTodo += TAPE_PITCH; }
+  }
+  drawScreen();
+  yield* goTo(0.2, P.x, 0);
+}
+function* fullCycle() {
+  for (;;) {
+    newDie(false);
+    yield* goTo(0.9, X.frame, 0);
+    if (state.mods.top) yield* move(0.4, (t) => { P.top = Math.sin(t * Math.PI); if (t > 0.5 && catches('top')) status = 'caught'; });
+    yield* goTo(0.3, X.frame, WAFER_Y + DIE_T - REACH);
+    P.held = true;
+    yield* goTo(0.3, X.frame, 0);
+    yield* sortDie();
+  }
+}
+/** Step 3: only the stations, each time with another defect type. */
+function* stationCycle() {
+  for (;;) {
+    newDie(true);
+    P.x = X.bot - 9; P.y = 0; P.held = true;
+    if (catches('top')) status = 'caught';                    // already seen from above, before the pick
+    yield* sortDie();
+  }
+}
+function setMode(m) {
+  mode = m; clock = 0;
+  Object.assign(P, { y: 0, held: false, top: 0, bot: 0, lgc: 0, ir: 0 });
+  run = m === 'full' ? fullCycle() : m === 'stations' ? stationCycle() : null;
+}
+
+const IR = new THREE.Color(), OFF = new THREE.Color(0x55617a), CLEAR = new THREE.Color(0x8f78c8);
+const GOOD = new THREE.Color(0x7f8db0), BAD = new THREE.Color(0xff4468);
+const m4 = new THREE.Matrix4(), sc = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1), q4 = new THREE.Quaternion();
+
+/** The die in the SWIR light: how clear it looks and how much light comes out follow the absorption model. */
+function lightDie(on) {
+  const through = Math.min(1, see.T / 0.48);
+  if (state.lnm < 760) IR.set(0xff4a30); else IR.set(0x7a2a60).lerp(new THREE.Color(0xb26bff), Math.min(1, (state.lnm - 760) / 300));   // false colour
+  const half = Math.max(0.2, state.die / 10) / 2;
+  for (const r of S.rays) {
+    r.m.scale.set(0.88 - half, 0.055, Math.min(0.3, half * 1.7));
+    r.m.position.x = half;
+    r.m.material.color.copy(IR);
+    r.m.material.opacity = on * (r.source ? 0.42 : 0.42 * through);
+  }
+  const lit = on * through;
+  S.silicon.opacity = 1 - 0.62 * lit;
+  S.silicon.color.copy(OFF).lerp(CLEAR, lit);
+  S.silicon.emissive.copy(IR); S.silicon.emissiveIntensity = 0.55 * lit;
+  S.silicon.depthWrite = lit < 0.2;
+  S.dieLight.color.copy(IR); S.dieLight.intensity = 0.5 * lit;
+  S.crackMat.opacity = on * Math.min(1, see.snr / 12) * (see.seen ? 1 : 0.35);
+}
+
 function frame(now) {
-  const dt = Math.min(0.05, (now - (frame.last ?? now)) / 1000);
+  dt = Math.min(0.05, (now - (frame.last ?? now)) / 1000);
   frame.last = now;
   clock += dt;
-  const cyc = Math.floor(clock / CYCLE), p = (clock / CYCLE) % 1;
-  if (cyc !== lastCycle) {
-    lastCycle = cyc; idx++;
-    bad = idx % 4 === 0;                 // every 4th die carries a crack, for the show
-    if (bad && state.mods.swir && see.seen) rej++; else good++;
-    drawScreen();
-  }
-  const sz = Math.max(0.35, state.die / 10), pitch = Math.max(0.2, (state.die + 0.06) / 10);
+  if (mode === 'swir') { P.x = X.swir; P.y = HOLD; P.held = true; P.ir = 0.88 + 0.12 * Math.sin(clock * 2.4); } else run?.next();
+
+  const size = Math.max(0.05, state.die / 10), pitch = (state.die + 0.06) / 10;
   // frame indexes the next die under the pick point (serpentine near the centre)
-  const col = (idx % 8) - 4, row = Math.floor(idx / 8) % 8 - 4;
-  S.G.frame.position.x = lerp(S.G.frame.position.x, -col * pitch, dt * 6);
-  S.G.frame.position.z = lerp(S.G.frame.position.z, -row * pitch, dt * 6);
-  const dieT = 0.08, cup = S.CUP_Y;
-  const nzPick = WAFER_Y + dieT - cup, nzHold = HOLD_Y + dieT / 2 - cup, nzPlace = TAPE_Y + dieT - cup;
-  const reject = bad && state.mods.swir && see.seen;
-  const xOut = reject ? X.rej : X.out;
-  let px = X.frame, nz = 0, carried = false;
-  const seg = (a, b) => ease((p - a) / (b - a));
-  if (p < 0.1) { nz = 0; }
-  else if (p < 0.16) { nz = lerp(0, nzPick, seg(0.1, 0.16)); }
-  else if (p < 0.22) { nz = lerp(nzPick, nzHold, seg(0.16, 0.22)); carried = true; }
-  else {
-    carried = p < 0.9;
-    nz = nzHold;
-    if (p < 0.32) px = lerp(X.frame, X.bot, seg(0.22, 0.32));
-    else if (p < 0.4) px = X.bot;
-    else if (p < 0.48) px = lerp(X.bot, X.swir, seg(0.4, 0.48));
-    else if (p < 0.6) px = X.swir;
-    else if (p < 0.66) px = lerp(X.swir, X.lgc, seg(0.6, 0.66));
-    else if (p < 0.72) px = X.lgc;
-    else if (p < 0.8) px = lerp(X.lgc, xOut, seg(0.72, 0.8));
-    else if (p < 0.9) { px = xOut; nz = lerp(nzHold, nzPlace + (reject ? 0.6 : 0), seg(0.8, 0.86)); }
-    else { px = lerp(xOut, X.frame, seg(0.9, 0.99)); nz = lerp(nzPlace, 0, seg(0.9, 0.95)); }
+  const col4 = (idx % 8) - 4, row = Math.floor(idx / 8) % 8 - 4, soft = 1 - Math.exp(-dt * 7);
+  S.G.frame.position.x = lerp(S.G.frame.position.x, -col4 * pitch, soft);
+  S.G.frame.position.z = lerp(S.G.frame.position.z, -row * pitch, soft);
+  S.G.pick.position.x = P.x;
+  S.G.nozzle.position.y = P.y;
+  S.die.visible = P.held;
+  S.die.scale.set(size, DIE_T, size);
+  S.die.position.set(P.x, REACH + P.y - DIE_T / 2, 0);
+  S.crack.visible = mode === 'swir' || !!defect?.ir;
+  S.outline.visible = mode === 'swir'; S.bumps.visible = mode !== 'swir';
+  lightDie(mode === 'swir' || P.ir > 0 ? P.ir : 0);
+  S.closeUp.intensity = mode === 'swir' ? 60 : 0;
+
+  // cameras: ring light on, cone of light, a flash on the die
+  S.ringMat.top.emissiveIntensity = 0.15 + 4 * P.top; S.ringMat.bot.emissiveIntensity = 0.15 + 4 * P.bot;
+  S.flash.top.material.opacity = 0.4 * P.top; S.flash.bot.material.opacity = 0.5 * P.bot;
+  S.flash.lgc.children.forEach((a) => { a.children[0].material.opacity = 0.7 * P.lgc; });
+  S.spot.position.set(P.top ? X.top : P.x, P.top ? 6 : HOLD_Y - 0.8, 0.4);
+  S.spot.intensity = 12 * Math.max(P.top, P.bot, 0.4 * P.lgc);
+
+  if (mode === 'stations' && defect) {
+    const el = S.L.die.element, name = defect.label.toLowerCase();
+    el.textContent = status === 'caught' ? `${name}: caught` : status === 'escapes' ? `${name}: escapes` : name;
+    el.style.opacity = P.held ? 1 : 0;
+    el.style.color = status === 'caught' ? '#6dffb0' : status === 'escapes' ? '#ff6b8a' : '';
   }
-  S.G.pick.position.x = px;
-  S.G.nozzle.position.y = nz;
-  if (carried) S.die.position.set(px, cup + nz - dieT / 2, 0);
-  else if (p < 0.16) S.die.position.set(X.frame, WAFER_Y + dieT / 2, 0);
-  S.die.visible = p >= 0.1 && p < 0.97;
-  S.crack.visible = bad;
-  // flashes and IR light
-  const pulse = (a, b) => (p > a && p < b ? Math.sin(((p - a) / (b - a)) * Math.PI) : 0);
-  S.flash.top.material.opacity = state.mods.top ? 0.35 * pulse(0.02, 0.09) : 0;
-  S.flash.bot.material.opacity = state.mods.bot ? 0.4 * pulse(0.33, 0.39) : 0;
-  S.flash.lgc.material.opacity = state.mods.lgc ? 0.4 * pulse(0.67, 0.71) : 0;
-  S.irMat.opacity = state.mods.swir ? 0.5 * pulse(0.49, 0.6) * (see.seen ? 1 : 0.4) : 0;
-  S.G.reel.rotation.x += state.flow !== 'w2tray' ? dt * 0.4 : 0;
+  updateParts(size);
   V.update(dt);
   requestAnimationFrame(frame);
 }
 
+function updateParts(size) {
+  const adv = Math.min(tapeTodo, dt * 9);
+  tapeTodo -= adv; tapePos += adv;
+  S.G.reel.rotation.z += adv / 9; S.G.cover_reel.rotation.z -= adv / 2.7;
+  tapeParts.forEach((p) => { p.s += adv; });
+  while (tapeParts.length && tapeParts[0].s > TAPE_LEN) tapeParts.shift();
+  S.tape.index(tapePos, Math.max(0.35, (size + 0.25) / 1.72));
+  const put = (im, k, c) => { im.setMatrixAt(k, m4); im.setColorAt(k, c); };
+  const done = (im, k) => { im.count = k; im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; };
+  sc.makeScale(size, DIE_T, size);
+  let k = 0;
+  if (state.flow === 'w2tray') outTray.forEach((bad, i) => { m4.copy(sc).setPosition(X.trayOut + (i % 12 - 5.5) * TAPE_PITCH, TRAY_Y + DIE_T / 2, (Math.floor(i / 12) - 2) * 2.5 - S.trayShift); put(S.outParts, k++, bad ? BAD : GOOD); });
+  else for (const p of tapeParts) { onTape(m4, p.s, DIE_T / 2).multiply(sc); put(S.outParts, k++, p.bad ? BAD : GOOD); }
+  // the tray indexes front to back, so the row being filled lies under the pick line
+  S.trayShift = lerp(S.trayShift ?? 0, (Math.min(4, Math.floor(outTray.length / 12)) - 2) * 2.5, 1 - Math.exp(-dt * 9));
+  S.G.tray_out.position.z = -S.trayShift;
+  done(S.outParts, k);
+
+  for (let i = falling.length - 1; i >= 0; i--) {                 // slowed four times to be seen
+    const f = falling[i];
+    f.v.y -= (981 / 16) * dt; f.p.addScaledVector(f.v, dt);
+    f.e.x += f.w[0] * dt; f.e.y += f.w[1] * dt; f.e.z += f.w[2] * dt;
+    if (f.p.y > BIN_FLOOR + 0.1) continue;
+    if (bin.length >= 32) bin.length = 0;
+    bin.push({ p: f.p.clone().setY(BIN_FLOOR + 0.06 + Math.floor(bin.length / 9) * 0.1), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(rand(0.1), rand(3), rand(0.1))) });
+    falling.splice(i, 1);
+  }
+  k = 0;
+  for (const b of bin) { m4.compose(b.p, b.q, one).multiply(sc); put(S.rejParts, k++, BAD); }
+  for (const f of falling) { m4.compose(f.p, q4.setFromEuler(f.e), one).multiply(sc); put(S.rejParts, k++, BAD); }
+  done(S.rejParts, k);
+}
+
+S.trayShift = 0;
 story.go(0, true);
 requestAnimationFrame(frame);

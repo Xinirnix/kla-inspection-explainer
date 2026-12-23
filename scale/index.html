@@ -9,54 +9,55 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <canvas id="view"></canvas>
+    <canvas id="view" tabindex="0" role="img" aria-label="Zoomable view from a 300 mm wafer to silicon atoms, centred on a 10 nm particle"></canvas>
 
     <header class="story-title">
       <div class="top"><a class="hub-link" href="../">← All</a><span class="chapter">Scale explorer</span></div>
       <h1>From a 300 mm wafer to a 10 nm defect</h1>
-      <p class="sub">An inspector has to find something 30 million times smaller than the wafer it sits on. Dive in, or scroll and pinch, from the whole wafer through dies, blocks, cell rows and metal lines down to the silicon atoms. Turn on a tool to see its pixel next to the defect.</p>
+      <p class="sub">An inspector has to find something 30 million times smaller than the wafer it sits on. Scroll, pinch or press Dive to go from the whole wafer down to the atoms.</p>
     </header>
 
-    <aside class="readout">
+    <nav class="ladder" id="ladder" aria-label="Jump to a scale" data-hud></nav>
+
+    <aside class="readout" id="readout">
       <section>
         <h2>You are looking at</h2>
         <p class="big" id="r-level"></p>
+        <p class="about" id="r-about"></p>
         <dl>
           <dt>Width of view</dt><dd id="r-fov"></dd>
           <dt>Zoom from the wafer</dt><dd id="r-zoom"></dd>
         </dl>
       </section>
-      <section>
-        <h2>Blown up</h2>
+      <section class="blown">
+        <h2>If the wafer were as big as</h2>
+        <div class="seg" data-seg="ana"><button data-v="pitch">Football pitch</button><button data-v="city">Amsterdam</button><button data-v="nl">Netherlands</button><button data-v="earth">Earth</button></div>
         <p id="r-ana"></p>
       </section>
       <section id="tool-rows">
-        <h2>This tool on the whole wafer</h2>
+        <h2 id="r-tool"></h2>
         <dl>
           <dt>Pixel</dt><dd id="r-px"></dd>
+          <dt>Spot</dt><dd id="r-spot"></dd>
           <dt>Pixels per wafer</dt><dd id="r-all"></dd>
           <dt>Time to image it all</dt><dd id="r-time"></dd>
-          <dt>Defect fills of one pixel</dt><dd id="r-fill"></dd>
+          <dt>Share of one pixel the defect fills</dt><dd id="r-fill"></dd>
         </dl>
       </section>
-      <section>
-        <p class="fine">The wafer (300 mm) and silicon lattice (0.543 nm cell, surface atoms 0.384 nm apart) are physical facts. The die size, floorplan, 200 nm cell rows, 28 nm metal pitch, tool pixel sizes, optical spot and pixel rates are generic <em class="assumed">[assumed]</em> values, not KLA specifications. An optical inspector finds a defect much smaller than its pixel from the light it scatters or the change it makes in the image, not by resolving it. See the <a href="../bbp/">broadband plasma</a>, <a href="../surfscan/">Surfscan</a> and <a href="../esl10/">eSL10</a> pages.</p>
-      </section>
+      <details class="sources"><summary>What is assumed</summary>
+        <p class="fine">The wafer (300 mm) and silicon lattice (0.543 nm cell, surface atoms 0.384 nm apart) are physical facts. The die size, floorplan, 200 nm cell rows, 28 nm metal pitch, tool pixel sizes, spots and pixel rates are generic <em class="assumed">[assumed]</em> values, not KLA specifications. An optical inspector finds a defect much smaller than its pixel from the light it scatters or the change it makes in the image, not by resolving it. See the <a href="../bbp/">broadband plasma</a>, <a href="../surfscan/">Surfscan</a> and <a href="../esl10/">eSL10</a> pages.</p>
+      </details>
     </aside>
 
     <footer class="controls">
-      <div class="ctl"><span class="name">Dive</span><button id="play">▶ Dive</button></div>
+      <button id="play">▶ Dive</button>
       <label class="ctl wide">
-        <span class="name">Zoom (log scale)</span>
+        <span class="name">Zoom <em id="v-zoom"></em></span>
         <input id="zoom" type="range" />
       </label>
-      <div class="ctl">
+      <div class="ctl tools">
         <span class="name">Show a tool's pixel</span>
         <div class="seg" data-seg="tool"><button data-v="none">None</button><button data-v="optical">Optical</button><button data-v="ebeam">E-beam</button></div>
-      </div>
-      <div class="ctl">
-        <span class="name">If the wafer were as big as</span>
-        <div class="seg" data-seg="ana"><button data-v="pitch">Football pitch</button><button data-v="city">Amsterdam</button><button data-v="nl">Netherlands</button><button data-v="earth">Earth</button></div>
       </div>
     </footer>
 

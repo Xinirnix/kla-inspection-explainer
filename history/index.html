@@ -13,8 +13,13 @@
       <header>
         <div class="top"><a class="hub-link" href="../">← All</a><span class="chapter">KLA history</span></div>
         <h1>Fifty years of KLA: start-ups, a merger, dozens of acquisitions</h1>
-        <p class="lede">KLA Instruments (1975) began by inspecting photomasks. Tencor Instruments (1976) began by measuring films. They merged in 1997 into KLA-Tencor, bought dozens of smaller companies, survived a takeover by Lam Research that regulators would not clear, made its largest purchase in Orbotech and renamed itself KLA in 2019. Below: the money, then the timeline. Every figure links to its source.</p>
+        <p class="lede">KLA Instruments (1975) began by inspecting photomasks. Tencor Instruments (1976) began by measuring films. They merged in 1997 into KLA-Tencor. The company bought dozens of smaller ones, called off a takeover by Lam Research that regulators would not clear, made its largest purchase with Orbotech, and became KLA in 2019. Every figure links to its source.</p>
       </header>
+      <section class="panel river">
+        <h2>How the company came together</h2>
+        <div id="river"></div>
+        <p class="fine">Each dot is an event in the timeline below. Select one to read it. The width of the stream is not to scale.</p>
+      </section>
       <section class="grid">
         <div class="panel">
           <h2>Annual results, fiscal years 2009–2026</h2>
@@ -22,12 +27,13 @@
             <div class="seg" data-seg="series"><button data-v="rev">Revenue</button><button data-v="ni">Net income</button><button data-v="rd">R&amp;D</button><button data-v="margin">Net margin</button><button data-v="rdshare">R&amp;D share</button></div>
             <div class="seg" data-seg="scale"><button data-v="lin">Linear</button><button data-v="log">Log</button></div>
           </div>
-          <canvas id="chart"></canvas>
-          <p id="yearbox"></p>
+          <canvas id="chart" tabindex="0" role="img" aria-label="Bar chart of KLA annual results. Use the arrow keys to step through the years. All values are in the table below."></canvas>
+          <p id="yearbox" aria-live="polite"></p>
           <div class="ranges">
             <label class="ctl"><span class="name">From <em id="v-from"></em></span><input id="from" type="range" step="1" /></label>
             <label class="ctl"><span class="name">To <em id="v-to"></em></span><input id="to" type="range" step="1" /></label>
           </div>
+          <details class="more-info"><summary>Show all years as a table</summary><div class="tbl" id="table"></div></details>
         </div>
         <div class="panel">
           <h2>Growth over <span id="r-range"></span></h2>
@@ -41,8 +47,8 @@
             <dt>Years revenue fell</dt><dd id="r-down"></dd>
           </dl>
           <h2>Revenue by segment, FY2026</h2>
-          <canvas id="seg"></canvas>
-          <p class="fine">Figures are from KLA’s annual reports on Form 10-K, as filed with the SEC and tagged in its <a id="xbrl" target="_blank" rel="noopener">XBRL data</a>, in US dollars, rounded to $0.1M. Net income is as reported (GAAP). Segment revenue and employee count are from the <a href="https://www.sec.gov/Archives/edgar/data/319201/000031920126000027/klac-20260630.htm" target="_blank" rel="noopener">FY2026 10-K</a>. Dashed lines on the chart mark the big events below. Nothing here is investment advice.</p>
+          <div id="seg"></div>
+          <p class="fine">Figures are from KLA’s annual reports on Form 10-K, as filed with the SEC and tagged in its <a id="xbrl" target="_blank" rel="noopener">XBRL data</a>, in US dollars, rounded to $0.1M. Net income is as reported (GAAP). Segment revenue and employee count are from the <a href="https://www.sec.gov/Archives/edgar/data/319201/000031920126000027/klac-20260630.htm" target="_blank" rel="noopener">FY2026 10-K</a>. Dashed lines on the chart mark the big events, placed by date; each bar covers July to June. Nothing here is investment advice.</p>
         </div>
       </section>
       <section class="timeline">

@@ -13,39 +13,43 @@
       <header>
         <div class="top"><a class="hub-link" href="../">← All</a><span class="chapter">Game · defect classification</span></div>
         <h1>Spot the defect: what can an inspector actually see?</h1>
-        <p class="lede">An optical inspector scans the whole wafer fast and flags every spot where a die differs from its neighbour. It finds the defect, but it cannot resolve 16 nm lines, so it cannot say what the defect is. A sample of the flagged spots then goes to an e-beam review tool, which images each one at nanometre resolution so it can be classified. Here you are the classifier. Every image is rendered live from real geometry by an optical or an e-beam model.</p>
+        <p class="lede">An optical inspector flagged 12 spots on this wafer. You are the classifier. Judge from the blurry optical image for free, or pay review time for a sharp e-beam image.</p>
       </header>
-      <section class="grid">
-        <div class="panel">
-          <div class="row"><span id="round"></span><span class="keys">keys: 1–5 classify · M switch image · Enter next</span></div>
-          <div class="view">
-            <canvas id="img"></canvas>
-            <div class="truthbox hide"><canvas id="truth"></canvas><span>TRUE GEOMETRY · defect in red</span></div>
+      <section class="hud" aria-label="Score">
+        <div class="stat"><span>Score</span><b id="h-score">0</b></div>
+        <div class="stat" id="h-streak-box"><span>Streak</span><b id="h-streak">0</b></div>
+        <div class="stat"><span>Killers escaped</span><b id="h-esc">0</b></div>
+        <div class="stat"><span>Review time</span><b id="h-time">0 s</b></div>
+        <ol id="dots" aria-label="Progress"></ol>
+      </section>
+      <section class="grid" id="board">
+        <div class="panel shot">
+          <div class="seg" data-seg="mode" role="group" aria-label="Image">
+            <button data-v="optical">Optical scan<small>free</small></button><button data-v="sem">E-beam review<small id="cost"></small></button><button data-v="truth">True geometry<small>after you answer</small></button>
           </div>
-          <div id="bins"></div>
+          <div class="view" id="view">
+            <canvas id="img" role="img" aria-label="Image of the flagged spot"></canvas>
+            <div class="pop" id="pop" aria-hidden="true"></div>
+          </div>
         </div>
-        <div class="panel">
-          <h2>Image</h2>
-          <div class="ctl">
-            <div class="seg" data-seg="mode"><button data-v="optical">Optical inspection</button><button data-v="sem">E-beam review</button></div>
-          </div>
+        <div class="panel ask">
+          <div class="row"><h2 id="round"></h2><span class="keys">keys: 1 to 5, M image, Enter next</span></div>
+          <p class="q" id="q">What is it?</p>
+          <div id="bins"></div>
+          <div id="feedback" aria-live="polite"></div>
+          <button id="next">Next defect →</button>
           <label class="ctl" id="dose-ctl">
-            <span class="name">Dose <em id="v-dose"></em></span>
+            <span class="name">E-beam dose <em id="v-dose"></em></span>
             <input id="dose" type="range" min="2" max="60" step="1" />
           </label>
-          <p id="feedback"></p>
-          <div class="row"><div id="hist"></div><button id="next">Next defect →</button></div>
-          <h2>Score</h2>
-          <dl class="res">
-            <dt>Right on optical images</dt><dd id="s-opt"></dd>
-            <dt>Right with e-beam review</dt><dd id="s-sem"></dd>
-            <dt>Killers escaped (called nuisance)</dt><dd id="s-esc"></dd>
-            <dt>False kills (nuisance called killer)</dt><dd id="s-fk"></dd>
-            <dt>Review tool time used</dt><dd id="s-time"></dd>
-          </dl>
-          <p class="fine">KLA pairs its optical patterned-wafer inspectors (for example the <a href="../bbp/">broadband plasma</a> and <a href="../voyager/">laser scanning</a> systems) with e-beam review and classification systems such as the eDR series. In this game the patterns (32 nm pitch lines with 16 nm CD, 40 nm pitch contacts), the optical spot size of about 130 nm, the 2 nm e-beam probe, secondary-electron contrast, shot noise and review times are <em class="assumed">[assumed]</em> illustrations, not KLA specifications. The optical view is a die-to-die difference image, as an inspector uses.</p>
+          <div class="wm"><canvas id="wafer" role="img" aria-label="Wafer map with the 12 flagged spots"></canvas><p>The 12 flagged spots. Green: classified right. Red: wrong. White ring: the one you are looking at.</p></div>
         </div>
       </section>
+      <section class="panel end" id="end" hidden></section>
+      <details class="more-info rules"><summary>Scoring and what is assumed</summary>
+        <p class="fine">Right answer: 100 points, plus 20 for each right answer before it in a row (at most 100). Right from the optical image alone: 100 extra. Each second of e-beam review costs 5 points. An escape (a killer called nuisance) costs 100.</p>
+        <p class="fine">KLA pairs its optical patterned-wafer inspectors (for example the <a href="../bbp/">broadband plasma</a> and <a href="../voyager/">laser scanning</a> systems) with e-beam review and classification systems such as the eDR series. Every image is rendered live from real geometry by an optical or an e-beam model. The patterns (32 nm pitch lines with 16 nm CD, 40 nm pitch contacts), the optical spot size of about 130 nm, the 2 nm e-beam probe, secondary-electron contrast, shot noise, review times and points are <em class="assumed">[assumed]</em> illustrations, not KLA specifications. The optical view is a die-to-die difference image, as an inspector uses: grey means no difference, bright means extra material, dark means missing material.</p>
+      </details>
       <p class="more">See the <a href="../esl10/">eSL10 e-beam page</a> for how beam physics sets what an e-beam tool can see, and the <a href="../glossary/">glossary</a> for terms.</p>
     </main>
     <script type="module" src="/src/game/main.js"></script>

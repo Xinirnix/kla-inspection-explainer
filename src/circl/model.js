@@ -24,19 +24,24 @@ export const DIE_MM2 = 100;       // [assumed]
 const D = (WAFER.E * WAFER.t ** 3) / (12 * (1 - WAFER.nu ** 2));   // flexural rigidity, N·m
 
 /**
- * Clamped circular plate pressed onto a point prop of height h by vacuum q:
- * h = q a⁴ / (64 D) → tent radius a; shape w(r) = h (1 − (r/a)²)².
+ * Thin plate propped at one point (height h) and pulled flat by vacuum q beyond radius a:
+ * h = q a⁴ / (64 D); shape w = h (1 − x⁴ + 4x² ln x), x = r/a (flat, level and moment-free at a).
  * Area out of focus where w > DOF.
  */
 export function backside({ hUm, vacKPa, dofNm }) {
   const h = hUm * 1e-6, q = vacKPa * 1e3;
   const a = (64 * D * h / q) ** 0.25;                // m
   const ratio = dofNm * 1e-9 / h;
-  const rBad = ratio < 1 ? a * Math.sqrt(1 - Math.sqrt(ratio)) : 0;
+  let lo = 0, hi = 1;                                // the tent only falls with r: bisect for w = DOF
+  for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (tent(m, 1, 1) > ratio) lo = m; else hi = m; }
+  const rBad = ratio < 1 ? a * lo : 0;
   const areaMm2 = Math.PI * (rBad * 1e3) ** 2;
   return { aMm: a * 1e3, rBadMm: rBad * 1e3, areaMm2, diesHit: areaMm2 > 0 ? Math.max(1, Math.ceil(areaMm2 / DIE_MM2 + 2 * Math.sqrt(areaMm2 / DIE_MM2))) : 0, seen: hUm >= BACK_RES_UM, D };
 }
-export const tent = (r, a, h) => (r >= a ? 0 : h * (1 - (r / a) ** 2) ** 2);
+export function tent(r, a, h) {
+  const x = r / a;
+  return x >= 1 ? 0 : x <= 0 ? h : h * (1 - x ** 4 + 4 * x * x * Math.log(x));
+}
 
 // ---------- Cluster flow: parallel modules and DirectedSampling ----------
 export const T = { front: 70, edge: 55, back: 60, review: 90, move: 8 };   // seconds per wafer [assumed]

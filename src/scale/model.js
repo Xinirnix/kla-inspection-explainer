@@ -31,8 +31,8 @@ export const ANALOGIES = {
   earth: { name: 'the Earth', size: 12.742e6 },
 };
 const THINGS = [
-  [1e-6, 'a bacterium'], [10e-6, 'a red blood cell'], [80e-6, 'the width of a hair'], [0.5e-3, 'a grain of salt'],
-  [3e-3, 'a sesame seed'], [10e-3, 'a sugar cube'], [22e-3, 'a marble'], [0.22, 'a football'], [1.8, 'a person'], [12, 'a bus'],
+  [1e-6, 'a bacterium'], [4e-6, 'a yeast cell'], [8e-6, 'a red blood cell'], [80e-6, 'the width of a hair'], [0.5e-3, 'a grain of salt'],
+  [3e-3, 'a sesame seed'], [10e-3, 'a sugar cube'], [22e-3, 'a marble'], [0.22, 'a football'], [0.43, 'the rim of a car wheel'], [1.8, 'a person'], [12, 'a bus'],
 ];
 export function analogy(key) {
   const a = ANALOGIES[key], k = a.size / (2 * WAFER_R), d = DEFECT * k;
@@ -41,15 +41,16 @@ export function analogy(key) {
   return { ...a, defect: d, thing: best[1] };
 }
 
-/** Name of what fills the view at field-of-view width F (m). */
-export function levelAt(F) {
-  if (F > 0.06) return 'The wafer: 300 mm, a few hundred dies';
-  if (F > 2e-3) return 'Dies, separated by scribe lines';
-  if (F > 40e-6) return 'Inside one die: memory, logic and I/O blocks';
-  if (F > 1.5e-6) return 'Rows of standard cells';
-  if (F > 40e-9) return 'Metal lines, 28 nm pitch';
-  return 'The silicon lattice: atoms 0.38 nm apart';
-}
+/** The levels of the dive, widest first. `F`: a good view width to jump to; `min`: shown above this width (m). */
+export const LEVELS = [
+  { name: 'Wafer', size: '300 mm', min: 0.1, F: 0.42, title: 'The whole wafer', about: 'A 300 mm disc with about 500 dies. The ring marks where the defect is. It is far too small to draw.' },
+  { name: 'Die', size: '10 mm', min: 2e-3, F: 0.016, title: 'One die', about: 'Dies sit in a grid with thin scribe lines between them, where the saw will cut.' },
+  { name: 'Block', size: '1 mm', min: 40e-6, F: 9e-4, title: 'A logic block', about: 'The die is a patchwork: memory, logic, analog and a ring of I/O. The defect sits in logic.' },
+  { name: 'Cells', size: '200 nm', min: 1.5e-6, F: 9e-6, title: 'Rows of standard cells', about: 'Logic is built from cells in rows 200 nm high, with a power rail along each row.' },
+  { name: 'Wires', size: '28 nm', min: 60e-9, F: 3.6e-7, title: 'Metal wires', about: 'Copper lines 14 nm wide, 28 nm from one to the next. The particle is nearly as wide as a line.' },
+  { name: 'Atoms', size: '0.38 nm', min: 0, F: 3.2e-8, title: 'Atoms', about: 'Surface atoms of silicon are 0.38 nm apart. The 10 nm particle is only about 26 atoms across.' },
+];
+export const levelAt = (F) => LEVELS.find((l) => F > l.min) ?? LEVELS.at(-1);
 
 export function fmtLen(m) {
   const a = Math.abs(m);

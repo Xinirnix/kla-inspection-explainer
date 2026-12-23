@@ -72,10 +72,12 @@ function reflectance({ layer, lambda, pitch, defect, size }, seed) {
         cov += Math.max(0, Math.min(x1, r) - Math.max(x0, l)) / S_NM;
       }
       let v = rs + (rl - rs) * Math.min(1, cov);
+      // share of this 10 nm sample the defect covers along y, so its size works in 1 nm steps
+      const fy = Math.max(0, Math.min(1, (size / 2 - Math.abs(y - c0)) / S_NM + 0.5));
       if (defect && size > 0) {
         const xc = x0 + S_NM / 2;
-        if (defect === 'bridge' && xc > lineR - 1 && xc < lineL + pitch + 1 && Math.abs(y - c0) < size / 2) v = rl;
-        if (defect === 'break' && xc > lineL - 2 && xc < lineR + 2 && Math.abs(y - c0) < size / 2) v = rs;
+        if (defect === 'bridge' && xc > lineR - 1 && xc < lineL + pitch + 1) v += (rl - v) * fy;
+        if (defect === 'break' && xc > lineL - 2 && xc < lineR + 2) v += (rs - v) * fy;
         if (defect === 'particle' && Math.hypot(xc - (lineR + cd / 2), y - c0) < size / 2) v = 0.02;
       }
       R[j * N + i] = v;
@@ -165,6 +167,13 @@ export function inspect(p) {
     const r = Math.hypot(i + 0.5 - c, j + 0.5 - c);
     if (r <= rIn + 1) { if (Math.abs(d) > Math.abs(peak)) peak = d; }
     else if (r > rIn + 3) { sum += d; sum2 += d * d; cnt++; }
+  }
+  if (cnt < 24) {
+    // big pixels leave no quiet area in the small simulated field: take the noise from a clean die instead
+    const clean = sense(blur(reflectance({ ...p, defect: null }, 11), sigma), p.pix, photons, 101);
+    const quiet = blur(clean.img.map((v, k) => v - ref.img[k]), sigma * 0.7, n, test.b * S_NM);
+    sum = sum2 = 0; cnt = quiet.length;
+    for (const d of quiet) { sum += d; sum2 += d * d; }
   }
   const mean = sum / cnt;
   const sd = Math.sqrt(Math.max(1e-12, sum2 / cnt - mean * mean));

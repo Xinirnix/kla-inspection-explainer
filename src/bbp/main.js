@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import '../shared/story.css';
 import './style.css';
-import { createViewer, createStory } from '../shared/viewer.js';
+import { createViewer, createStory, glow } from '../shared/viewer.js';
 import { inspect, minScanTime, LAYERS } from './model.js';
 import { buildScene, bandColor, WZ, R } from './scene.js';
 import { drawImage, drawProfile, drawWaferMap } from './charts.js';
+import { drawStatus, scanKey, serpentine, screenCanvas as makeScreen, drawConsole, screenCam } from './wafer.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -18,13 +19,14 @@ const params = () => ({ ...state, lambda: +state.band });
 
 // ---------- viewer ----------
 const V = createViewer($('app'), { fov: 30 });
+V.rim.intensity = 0.2;
 V.controls.minDistance = 3;
 V.controls.maxDistance = 400;
-const screenCanvas = document.createElement('canvas');
-screenCanvas.width = 640; screenCanvas.height = 400;   // fixed size before the texture is first uploaded
+const screenCanvas = makeScreen();
 const waferCanvas = document.createElement('canvas');
-drawWaferMap(waferCanvas, { found: [], nuisance: 0, w: 1024, h: 1024, scanned: 1 });
-const S = await buildScene(V.scene, { screenCanvas, waferCanvas });
+waferCanvas.width = waferCanvas.height = 512;
+drawStatus(waferCanvas, null);
+const S = await buildScene(V.scene, { screenCanvas, waferCanvas, bands: BANDS.map(Number), keyLight: V.key });
 window.__dbg = { S, V };
 
 let mode = 'scan';
@@ -34,7 +36,7 @@ const steps = [
     title: 'Every die should look the same',
     sub: 'A patterned wafer carries hundreds of identical dies. KLA\'s 39xx and 29xx broadband plasma inspectors hunt for the yield-killing differences on ≤5 nm logic and leading-edge memory, fast enough to monitor production inline.',
     prompt: 'Switch the <b>layer</b>: metal, poly-Si gates and fragile EUV resist all reflect light differently.',
-    cam: [[72, 62, 112], [0, 14, 0]],
+    cam: [[52, 56, 104], [-3, 19, 3]],
     enter: () => { mode = 'scan'; },
   },
   {
@@ -42,7 +44,7 @@ const steps = [
     title: 'Light it with a broadband plasma',
     sub: 'A laser-sustained plasma glows across deep-UV to visible. KLA\'s 3935 / 3920 EP pick super-resolution deep-UV (SR-DUV) bands from it. A shorter wavelength and a higher NA shrink the optical spot, and each layer has its own best band.',
     prompt: 'Try the <b>wavelength bands</b> on <b>Poly-Si</b>: watch the spot size and the line contrast in the panel.',
-    cam: [[-34, 44, 46], [-10, 26, 0]],
+    cam: [[-24, 38, 78], [-12.5, 28.5, 0]],
     enter: () => { mode = 'park'; },
   },
   {
@@ -50,7 +52,8 @@ const steps = [
     title: 'Compare die to die',
     sub: 'The lines are often too fine for the optics to resolve, yet a defect still changes the light. Subtract the neighbouring die and what is left is the defect, plus noise from photons and from tiny die-to-die edge roughness.',
     prompt: 'Shrink the <b>defect</b> until it sinks into the noise, then win it back with a shorter <b>band</b>, higher <b>NA</b> or smaller <b>pixels</b>.',
-    cam: [[15, 17, 28], [1, 8, 0]],
+    // on wide screens the die images stand on the left, so the objective moves right
+    cam: window.innerWidth > 1250 ? [[1, 14, 28], [-4.6, 9.2, 0]] : [[6, 14, 28], [0, 9.2, 0]],
     enter: () => { mode = 'park'; },
   },
   {
@@ -58,14 +61,14 @@ const steps = [
     title: 'Sensitivity costs time',
     sub: 'Smaller pixels and more photons find smaller defects, but every pixel on a 300 mm wafer must be read. A low threshold floods the map with noise hits (nuisance), a high one lets real defects slip. Candidates go on to e-beam review; KLA\'s DualSENS links the two.',
     prompt: 'Lower the <b>threshold</b> and watch nuisance explode; shrink the <b>pixel</b> and watch <b>wafers per hour</b> fall.',
-    cam: [[14, 30, 92], [46, 13, 30]],
+    cam: screenCam(S.G),
     enter: () => { mode = 'scan'; },
   },
 ];
 const story = createStory(steps, {
   flyTo: V.flyTo,
   onChange: (i) => {
-    const show = [['wafer', 'stage', 'console'], ['lamp', 'wheel', 'split', 'obj', 'sensor'], ['obj', 'wafer'], ['console', 'wafer']][i];
+    const show = [['wafer', 'stage', 'lamp', 'sensor'], ['lamp', 'wheel', 'split', 'sensor'], ['obj', 'spot'], []][i];
     Object.entries(S.L).forEach(([k, l]) => { l.element.style.opacity = show.includes(k) ? 1 : 0; });
     changed();
   },
@@ -88,6 +91,7 @@ $('scan').value = (Math.log(state.scanS / 60) / Math.log(50)) * 1000;
 $('scan').addEventListener('input', (e) => { state.scanS = scanTo(+e.target.value); changed(); });
 
 // ---------- live sync ----------
+const LAYER_TINT = { metal: 0xffc38a, poly: 0x9ab2ff, resist: 0xb8d68a };   // false colours, so the layers differ at a glance
 const col = new THREE.Color();
 let sweepTimer = 0;
 
@@ -95,11 +99,12 @@ function changed() {
   res = inspect(params());
   const lam = +state.band;
   col.copy(bandColor(lam));
-  S.beams.forEach((b) => b.material.color.copy(col));
-  S.spot.material.color.copy(col).lerp(new THREE.Color(0xffffff), 0.5);
-  S.spot.scale.setScalar(0.5 + res.sigma / 120);
-  S.plasma.color.copy(col);
-  S.mats.get('lamp_window').forEach((m) => m.emissive.copy(col));
+  const beamCol = glow(col, 3);
+  S.beams.forEach((b) => b.material.color.copy(beamCol));
+  S.image.forEach((b) => b.material.color.copy(beamCol).lerp(new THREE.Color(3, 3, 3), 0.45));
+  S.spot.material.color.copy(beamCol).lerp(new THREE.Color(3, 3, 3), 0.4);
+  S.spot.scale.setScalar(0.7 + res.sigma / 45);          // follows the optical spot, hugely enlarged
+  S.wafer.tint.set(LAYER_TINT[state.layer]);
 
   $('v-band').textContent = `${lam} nm`;
   $('v-na').textContent = state.na.toFixed(2);
@@ -164,73 +169,59 @@ function runSweep() {
   $('r-found').textContent = `${caught} of ${sweep.length}`;
   $('r-found').className = caught > sweep.length * 0.6 ? 'good' : 'bad';
   drawWaferMap($('wmap'), { found: sweep, nuisance: res.nuisance, w: 272, h: 272 });
-  redrawWafer(1);
   drawScreen(caught);
 }
 
-let lastScanned = -1;
-function redrawWafer(scanned) {
-  const q = Math.round(scanned * 50) / 50;
-  if (q === lastScanned) return;
-  lastScanned = q;
-  const show = story.index === 3;
-  drawWaferMap(waferCanvas, { found: show ? (sweep ?? []).filter(() => q >= 1) : [], nuisance: show && q >= 1 ? res.nuisance : 0, w: 1024, h: 1024, scanned: q });
-  S.waferTex.needsUpdate = true;
+let lastKey = null;
+function redrawWafer(scan) {
+  const key = scanKey(scan);
+  if (key === lastKey) return;
+  lastKey = key;
+  drawStatus(waferCanvas, scan);
+  S.wafer.tex.needsUpdate = true;
 }
 
+const mapCanvas = document.createElement('canvas');
 function drawScreen(caught) {
-  const c = screenCanvas;
-
-  const g = c.getContext('2d');
-  g.fillStyle = '#060a12'; g.fillRect(0, 0, 640, 400);
-  g.fillStyle = '#5fd3ff'; g.font = '600 22px "IBM Plex Mono", monospace';
-  g.fillText(`39xx · ${LAYERS[state.layer].label.toUpperCase()}`, 22, 40);
-  const m = document.createElement('canvas');
-  drawWaferMap(m, { found: sweep ?? [], nuisance: res.nuisance, w: 300, h: 300, dark: true });
-  g.drawImage(m, 14, 70, 300, 300);
-  g.font = '500 20px "IBM Plex Mono", monospace';
-  [['BAND', `${state.band} nm`, '#e8ebf0'], ['PIXEL', `${state.pix} nm`, '#e8ebf0'], ['WPH', res.wph.toFixed(1), '#e8ebf0'],
-    ['DEFECTS', `${caught} / ${population.length}`, '#6dffb0'], ['NUISANCE', res.nuisance < 1 ? '<1' : String(Math.round(res.nuisance)), res.nuisance > 500 ? '#ff6b8a' : '#6dffb0']]
-    .forEach(([k, v, colr], i) => { g.fillStyle = '#8b94a3'; g.fillText(k, 340, 100 + i * 56); g.fillStyle = colr; g.fillText(v, 340, 126 + i * 56); });
+  drawWaferMap(mapCanvas, { found: sweep ?? [], nuisance: res.nuisance, w: 690, h: 690, dot: 2.4, bg: '#081019' });
+  const nuis = res.nuisance < 1 ? '< 1' : Math.round(res.nuisance).toLocaleString('en-US');
+  drawConsole(screenCanvas, `39xx · ${LAYERS[state.layer].label.toUpperCase()}`, [
+    ['REAL DEFECTS CAUGHT', `${caught} / ${population.length}`, caught > population.length * 0.6 ? '#6dffb0' : '#ff6b8a'],
+    ['NUISANCE HITS', nuis, res.nuisance > 500 ? '#ff6b8a' : '#6dffb0'],
+    ['WAFERS / HOUR', res.wph.toFixed(1)], ['PIXEL', `${state.pix} nm`], ['THRESHOLD', `${state.thr.toFixed(1)} σ`],
+  ], `${state.band} nm band`).drawImage(mapCanvas, 70, 96, 690, 690);
   S.screenTex.needsUpdate = true;
 }
 
 // ---------- animation: serpentine swath scan under the fixed objective ----------
 let clock = 0;
-const SCAN_S = 14;
-const SWATHS = 9;
+const SCAN_S = 24;
 let wheelAngle = 0;
 function frame(now) {
   const dt = Math.min(0.05, (now - (frame.last ?? now)) / 1000);
   frame.last = now;
   clock += dt;
-  let x, z, scanned;
+  let x, z, scan = null;
   if (mode === 'scan') {
     const t = (clock % (SCAN_S + 2)) / SCAN_S;
-    scanned = Math.min(1, t);
-    const k = Math.min(SWATHS - 1, Math.floor(scanned * SWATHS));
-    const u = scanned * SWATHS - k;
-    const across = (k % 2 ? 1 - u : u) * 2 - 1;     // -1..1 along a swath
-    const yPos = (k / (SWATHS - 1)) * 2 - 1;
-    const half = Math.sqrt(Math.max(0, 1 - yPos * yPos)) * R;
-    x = -across * half;
-    z = -yPos * R * 0.92;
+    const p = serpentine(t);
+    if (t < 1) scan = p;
+    x = -p.x * R; z = -p.z * R;
   } else {
     // park with the objective over the wafer centre, tiny back-and-forth like a swath
-    x = Math.sin(clock * 0.6) * 1.2; z = 0; scanned = 1;
+    x = Math.sin(clock * 0.6) * 1.2; z = 0;
   }
   S.G.stage_x.position.x = x;
   S.G.stage_y.position.z = z;
-  redrawWafer(scanned);
+  redrawWafer(scan);
 
   // filter wheel turns to the selected band (5 glasses, 72° apart)
-  const target = BANDS.indexOf(state.band) * ((2 * Math.PI) / 5);
+  const target = BANDS.indexOf(state.band) * ((-2 * Math.PI) / 5);
   wheelAngle += (target - wheelAngle) * Math.min(1, dt * 4);
   S.G.filter_wheel.rotation.x = wheelAngle;
-  // see-through lamp housing on the optics step
-  const op = story.index === 1 ? 0.25 : 1;
-  for (const key of ['lamp_housing', 'illuminator_']) S.mats.get(key).forEach((m) => { m.transparent = true; m.opacity += (op - m.opacity) * Math.min(1, dt * 4); m.depthWrite = m.opacity > 0.9; });
-  S.plasma.intensity = 25 + 8 * Math.sin(clock * 9) * Math.sin(clock * 5.3);
+  const flick = Math.sin(clock * 9) * Math.sin(clock * 5.3);
+  S.plasma.intensity = 30 + 8 * flick;
+  S.corona.scale.setScalar(5 + 0.35 * flick);
 
   V.update(dt);
   requestAnimationFrame(frame);

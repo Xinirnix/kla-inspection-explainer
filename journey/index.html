@@ -13,23 +13,44 @@
       <header>
         <div class="top"><a class="hub-link" href="../">← All</a><span class="chapter">Wafer journey</span></div>
         <h1>From bare wafer to packaged chip: where each tool looks</h1>
-        <p class="lede">A chip passes hundreds of process steps over two to three months. Here is a simplified flow with the KLA tools that watch each step. When a process tool goes bad, every wafer that passes it before anyone notices is lost. So it matters where you inspect.</p>
+        <p class="lede">A chip passes hundreds of process steps over two to three months. Here is that flow cut down to eleven steps (about four weeks in this model), with the KLA tools that watch each one. Build the chip layer by layer, then break a process tool and see what it costs to find out late.</p>
       </header>
-      <ol class="howto">
-        <li><b>Break a tool:</b> press <span class="k bad">Break</span> on the step where a process tool goes bad.</li>
-        <li><b>Place inspections:</b> switch <span class="k on">Inspect</span> on or off for each step.</li>
-        <li><b>Read the result</b> below: where the problem is caught, how late, and what it costs.</li>
-      </ol>
-      <section class="flow" id="flow"></section>
-      <p class="story" id="story"></p>
-      <section class="grid">
-        <div class="panel xs">
-          <h2 id="x-title">Cross-section</h2>
-          <canvas id="xsec"></canvas>
+
+      <section class="hero panel" aria-label="Cross-section of the chip">
+        <div class="stage">
+          <canvas id="xsec" role="img"></canvas>
+          <div class="scrub">
+            <button id="play">▶ Build it</button>
+            <button id="prev" aria-label="Previous step">←</button>
+            <input id="pos" type="range" min="0" max="10" step="0.01" aria-label="Scrub through the process flow" />
+            <button id="next" aria-label="Next step">→</button>
+          </div>
+        </div>
+        <div class="about" aria-live="polite">
+          <span class="n" id="x-n"></span>
+          <h2 id="x-title"></h2>
+          <p id="x-do"></p>
+          <h3>KLA tools at this step</h3>
           <ul class="tools" id="tools"></ul>
+          <button class="insp big" id="x-insp"></button>
+        </div>
+      </section>
+
+      <section class="line">
+        <h2>Now break something</h2>
+        <p class="how"><span class="k bad">Break</span> makes the process tool at that step print defects. <span class="k on">Inspect</span> puts an inspection after a step. Every wafer that passes between the two is lost.</p>
+        <div class="flow" id="flow"></div>
+      </section>
+
+      <section class="grid">
+        <div class="panel">
+          <h2>Cost of the bad tool, by where it is first found</h2>
+          <p class="story" id="story" aria-live="polite"></p>
+          <canvas id="cost" role="img" aria-label="Scrap cost by the step where the problem is first found. Values are in the table below."></canvas>
+          <details class="more-info"><summary>Show the numbers as a table</summary><div class="tbl" id="table"></div></details>
         </div>
         <div class="panel">
-          <h2>A tool goes bad at <span id="bad-label"></span></h2>
+          <h2>The line</h2>
           <label class="ctl">
             <span class="name">Lots inspected <em id="v-sample"></em></span>
             <input id="sample" type="range" min="5" max="100" step="5" />
@@ -38,15 +59,13 @@
             <span class="name">Faulty tool runs <em id="v-rate"></em></span>
             <input id="rate" type="range" min="5" max="60" step="1" />
           </label>
-          <canvas id="cost"></canvas>
           <dl class="res">
-            <dt>Found at</dt><dd id="r-det"></dd>
             <dt>Time to notice</dt><dd id="r-time"></dd>
             <dt>Wafers exposed</dt><dd id="r-waf"></dd>
             <dt>Scrap value</dt><dd id="r-cost"></dd>
             <dt>Line yield (1 cm² die)</dt><dd id="r-yield"></dd>
           </dl>
-          <p class="fine">Tap a step's name to see the chip in cross-section at that point. Cycle times, wafer values, tool rates, the 4-hour review and the 40 % defect reduction from inspecting are <em class="assumed">[assumed]</em> round numbers; real flows have many more steps and loops. Yield model: Y = exp(−D·A).</p>
+          <p class="fine">Cycle times, wafer values, tool rates, the 4-hour review, the absence of a wafer-level electrical test, the week to the test after packaging and the 40 % defect reduction from inspecting are <em class="assumed">[assumed]</em> round numbers. Real flows have many more steps and loops. The drawing is not to scale, and one chip would not use every step shown. Yield model: Y = exp(−D·A).</p>
         </div>
       </section>
       <p class="more">Words you don't know? See the <a href="../glossary/">glossary</a>.</p>

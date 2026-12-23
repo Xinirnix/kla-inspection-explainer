@@ -23,6 +23,14 @@
     </nav>
 
     <aside class="readout">
+      <section data-step="0">
+        <h2>Wavelength decides what you can see</h2>
+        <dl>
+          <dt>Deep-UV light, 39xx page</dt><dd>205 nm <em class="assumed">[assumed]</em></dd>
+          <dt>Electrons at this energy</dt><dd id="r-lam0"></dd>
+          <dt>Shorter by</dt><dd id="r-ratio" class="good"></dd>
+        </dl>
+      </section>
       <section data-step="1 2">
         <h2>Cross-section at the beam</h2>
         <canvas id="section"></canvas>
@@ -66,7 +74,7 @@
     <p id="prompt" class="prompt"></p>
 
     <footer class="controls">
-      <label class="ctl" data-step="1 2">
+      <label class="ctl" data-step="0 1 2">
         <span class="name">Landing energy <em id="v-E"></em></span>
         <input id="E" type="range" min="0" max="1000" step="1" />
       </label>

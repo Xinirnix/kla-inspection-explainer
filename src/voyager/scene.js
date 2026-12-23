@@ -1,103 +1,123 @@
 // 3D scene for the laser-scanning (Voyager / Puma) inspector.
 import * as THREE from 'three';
-import { loadModel, applyMaterials, label } from '../shared/viewer.js';
+import { loadModel, applyMaterials, label, glow } from '../shared/viewer.js';
+import { PLATFORM_MATERIALS, COLUMN_MATERIALS } from '../bbp/scene.js';
+import { COMMON_MATERIALS, patternedWafer, planarUV, lightShape, halo, screenOn } from '../bbp/wafer.js';
 import glbUrl from './voyager.glb?url';
 
 export const WZ = 6;            // wafer surface height
 export const R = 15;            // wafer radius
 export const LD = 24;           // laser head distance from the spot
-export const FOURIER_Y = WZ + 15 + 1.37;
+export const FOURIER_Y = WZ + 15;
+export const PUPIL_R = 2.65;    // radius of the collected light in the Fourier plane
 const SENSOR_Y = WZ + 25;
 
 export const MATERIALS = [
-  ['base_granite', { color: 0x1b2029, roughness: 0.85, metalness: 0.05 }],
-  ['base_iso', { color: 0x2a303b, roughness: 0.5, metalness: 0.5 }],
-  ['base_rail', { color: 0xa7b0bd, roughness: 0.28, metalness: 0.9 }],
-  ['base_', { color: 0xd9dee5, roughness: 0.55, metalness: 0.1 }],
-  ['stage_x_chuck', { color: 0x2b313c, roughness: 0.35, metalness: 0.7 }],
-  ['stage_', { color: 0x3a4250, roughness: 0.45, metalness: 0.65 }],
-  ['wafer_disc', { physical: true, color: 0xffffff, roughness: 0.25, metalness: 0.45, iridescence: 0.8, iridescenceThicknessRange: [300, 600] }],
-  ['laser_head', { color: 0x262c36, roughness: 0.4, metalness: 0.5 }],
+  ...PLATFORM_MATERIALS,
+  ['laser_head', { color: 0x343c49, roughness: 0.4, metalness: 0.5 }],
+  ['laser_fins', { color: 0x59636f, roughness: 0.4, metalness: 0.8 }],
   ['laser_expander', { color: 0xb9c1cc, roughness: 0.25, metalness: 0.9 }],
   ['laser_', { color: 0x5a6371, roughness: 0.4, metalness: 0.6 }],
-  ['dump_', { color: 0x15181e, roughness: 0.8, metalness: 0.2 }],
-  ['column_objective', { color: 0x1b1f26, roughness: 0.25, metalness: 0.8 }],
-  ['column_', { color: 0xe7ebf0, roughness: 0.4, metalness: 0.2, transparent: true, opacity: 1 }],
-  ['fourier_mask', { color: 0x000000, roughness: 0.6, emissive: 0xffffff, emissiveIntensity: 1 }],
-  ['fourier_housing', { color: 0x2a303b, roughness: 0.35, metalness: 0.7, transparent: true, opacity: 1 }],
-  ['sensor_', { color: 0x5fd3ff, roughness: 0.45, metalness: 0.3 }],
-  ['console_screen', { color: 0x000000, roughness: 0.4, emissive: 0xffffff, emissiveIntensity: 1 }],
-  ['console_', { color: 0x1a1f28, roughness: 0.4, metalness: 0.5 }],
+  ['dump_mouth', { color: 0x59636f, roughness: 0.4, metalness: 0.8 }],
+  ['dump_', { color: 0x20252e, roughness: 0.7, metalness: 0.3 }],
+  ['fourier_mask', { color: 0x000000, roughness: 0.6 }],
+  ['fourier_ring', { color: 0xc2ccd8, roughness: 0.25, metalness: 0.95 }],
+  ['fourier_housing', { color: 0x39424f, roughness: 0.35, metalness: 0.75 }],
+  ...COLUMN_MATERIALS,
+  ...COMMON_MATERIALS,
 ];
 
-function planarUV(mesh, half, axisA = 'x', axisB = 'z') {
-  const geo = mesh.geometry, pos = geo.attributes.position;
-  const uv = new Float32Array(pos.count * 2);
-  const get = { x: (i) => pos.getX(i), y: (i) => pos.getY(i), z: (i) => pos.getZ(i) };
-  for (let i = 0; i < pos.count; i++) { uv[2 * i] = get[axisA](i) / (2 * half) + 0.5; uv[2 * i + 1] = 0.5 - get[axisB](i) / (2 * half); }
-  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-}
 const canvasTex = (c) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 
-export async function buildScene(scene, { screenCanvas, waferCanvas, pupilCanvas }) {
+export async function buildScene(scene, { screenCanvas, waferCanvas, pupilCanvas, keyLight }) {
   const { root, groups: G } = await loadModel(glbUrl);
   scene.add(root);
   const mats = applyMaterials(root, MATERIALS);
 
-  const screenTex = canvasTex(screenCanvas);
-  screenTex.flipY = false;
-  for (const m of mats.get('console_screen')) m.emissiveMap = screenTex;
+  const screenTex = screenOn(G, screenCanvas);
+  const wafer = patternedWafer(G.wafer.getObjectByProperty('isMesh', true), R, waferCanvas, keyLight.position);
+  wafer.tint.set(0xc6e4b4);          // resist, false colour
 
-  const waferMesh = G.wafer.getObjectByProperty('isMesh', true);
-  planarUV(waferMesh, R);
-  const waferTex = canvasTex(waferCanvas);
-  mats.get('wafer_disc')[0].map = waferTex;
-
-  // the Fourier-plane mask shows the live pupil picture
-  const maskMesh = G.fourier.getObjectByName('fourier_mask') ?? G.fourier.children.find((o) => o.name.startsWith('fourier_mask'));
-  const mm = maskMesh.isMesh ? maskMesh : maskMesh.getObjectByProperty('isMesh', true);
-  planarUV(mm, 3.0);
+  // the Fourier-plane mask shows the live pupil picture, unlit
+  const maskMesh = G.fourier.getObjectByName('fourier_mask');
+  planarUV(maskMesh, 3.0);
   const pupilTex = canvasTex(pupilCanvas);
-  pupilTex.flipY = false;
-  mats.get('fourier_mask')[0].emissiveMap = pupilTex;
+  maskMesh.material = new THREE.MeshBasicMaterial({ map: pupilTex, transparent: true, opacity: 0.96, side: THREE.DoubleSide });
 
   // ---- light paths: 266 nm drawn in false-colour violet ----
-  const beamMat = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false });
-  const beam = (r, c = 0xa07bff, o = 0.6) => {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 20, 1, true), beamMat(c, o));
-    scene.add(m);
-    return m;
-  };
   const setBeam = (m, from, to) => {
     m.scale.set(1, from.distanceTo(to), 1);
     m.position.copy(from).add(to).multiplyScalar(0.5);
     m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize());
   };
-  const incident = beam(0.22);
-  const specular = beam(0.22, 0xa07bff, 0.45);
-  // scattered light: a cone from the spot up into the objective, opacity follows the defect signal
-  const cone = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 0.05, 2.2, 32, 1, true), beamMat(0x6dffb0, 0.25));
-  cone.position.set(0, WZ + 1.1, 0);
+  // unit-length beam: hot core in a soft sleeve
+  const beam = (r) => {
+    const core = lightShape([[r * 0.5, -0.5], [r * 0.5, 0.5]], 0x9b6bff, 0.9, 4);
+    core.add(lightShape([[r * 1.8, -0.5], [r * 1.8, 0.5]], 0x9b6bff, 0.16, 1.6));
+    scene.add(core);
+    return core;
+  };
+  const incident = beam(0.24);
+  const specular = beam(0.24);
+  // light scattered by the defect fills the whole lens and the whole pupil
+  const cone = lightShape([[0.02, 0.02], [1.65, 2.3], [2.4, 4.3], [PUPIL_R, 5.7], [PUPIL_R, 14.9]], 0x4dffa0, 0.1, 1.5);
+  cone.position.y = WZ;
   scene.add(cone);
-  const relay = beam(0.5, 0x6dffb0, 0.2);
-  setBeam(relay, new THREE.Vector3(0, WZ + 2.4, 0), new THREE.Vector3(0, SENSOR_Y, 0));
-  const spot = new THREE.Mesh(new THREE.CircleGeometry(0.5, 32), beamMat(0xffffff, 0.9));
-  spot.rotation.x = -Math.PI / 2;
-  spot.position.set(0, WZ + 0.03, 0);
+  const relay = lightShape([[PUPIL_R, 15.1], [PUPIL_R, 19.8], [1.5, 23.9], [0.15, 25]], 0x4dffa0, 0.1, 1.5);
+  relay.position.y = WZ;
+  scene.add(relay);
+  const spot = halo(0xcbb4ff, 2, 0.8, 2.2);
+  spot.position.set(0, WZ + 0.06, 0);
   scene.add(spot);
+
+  // diffraction orders of the pattern: one thin ray each, from the spot through the lens to the mask
+  const rayGeo = new THREE.CylinderGeometry(1, 1, 1, 8, 1, true);
+  const rayMat = new THREE.MeshBasicMaterial({ color: glow(0xa070ff, 2.6), transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false });
+  const rays = new THREE.InstancedMesh(rayGeo, rayMat, 600);
+  rays.frustumCulled = false;
+  rays.renderOrder = 2;
+  scene.add(rays);
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), A = new THREE.Vector3(), B = new THREE.Vector3(), Dv = new THREE.Vector3();
+  function setRays(orders, NA, filter) {
+    let n = 0;
+    const seg = (r) => {
+      Dv.copy(B).sub(A);
+      const len = Dv.length();
+      if (n >= 600 || len < 1e-4) return;
+      Q.setFromUnitVectors(UP, Dv.divideScalar(len));
+      rays.setMatrixAt(n++, M.compose(A.clone().add(B).multiplyScalar(0.5), Q, new THREE.Vector3(r, len, r)));
+      A.copy(B);
+    };
+    for (const o of orders) {
+      if (o.specular && !o.collected) continue;       // that one is the mirror beam
+      const c = Math.sqrt(Math.max(0, 1 - o.u * o.u - o.v * o.v));
+      A.set(0, WZ, 0);
+      if (!o.collected) { B.set(o.u, c, -o.v).multiplyScalar(5.5).add(A); seg(0.022); continue; }
+      const r = o.specular ? 0.16 : 0.07, x = (o.u / NA) * PUPIL_R, z = (-o.v / NA) * PUPIL_R;
+      B.set((o.u / c) * 2.4, WZ + 2.4, (-o.v / c) * 2.4); seg(r);
+      B.set(x, WZ + 5.7, z); seg(r);
+      B.set(x, FOURIER_Y, z); seg(r);
+      if (filter) continue;                            // blocked by its dot on the mask
+      B.set(x, WZ + 19.8, z); seg(r);
+      B.set(x * 0.57, WZ + 23.9, z * 0.57); seg(r);
+      B.set(x * 0.05, SENSOR_Y, z * 0.05); seg(r);
+    }
+    rays.count = n;
+    rays.instanceMatrix.needsUpdate = true;
+  }
 
   const L = {
     wafer: label('EUV resist wafer, after develop'), stage: label('XY stage on granite'), laser: label('oblique laser'),
-    dump: label('mirror reflection → beam dump'), obj: label('collection objective'), fourier: label('Fourier-plane filter'),
-    sensor: label('sensor: 30 % higher QE'), console: label('operator console'),
+    dump: label('mirror reflection → beam dump'), obj: label('collection objective, cut open'), fourier: label('Fourier-plane mask'), orders: label('pattern orders'),
+    sensor: label('sensor: 30 % higher QE'),
   };
   L.wafer.position.set(-10, WZ + 0.5, 12); scene.add(L.wafer);
   L.stage.position.set(18, 3, 18); scene.add(L.stage);
-  L.obj.position.set(4.5, WZ + 4, 0); scene.add(L.obj);
-  L.fourier.position.set(6, FOURIER_Y + 1, 0); scene.add(L.fourier);
-  L.sensor.position.set(5, SENSOR_Y + 5, 0); scene.add(L.sensor);
-  L.console.position.set(52, 30, 36); scene.add(L.console);
+  L.obj.position.set(5.5, WZ + 5, 0); scene.add(L.obj);
+  L.orders.position.set(-5.5, WZ + 10, 1); scene.add(L.orders);
+  L.fourier.position.set(7, FOURIER_Y + 1.2, 0); scene.add(L.fourier);
+  L.sensor.position.set(6.5, SENSOR_Y + 3, 2); scene.add(L.sensor);
   scene.add(L.laser, L.dump);
 
-  return { root, G, mats, screenTex, waferTex, pupilTex, incident, specular, cone, relay, spot, setBeam, L };
+  return { root, G, mats, screenTex, wafer, pupilTex, incident, specular, cone, relay, rays, setRays, spot, setBeam, L };
 }

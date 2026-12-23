@@ -5,6 +5,7 @@ import { createViewer, createStory } from '../shared/viewer.js';
 import { setup, respond, minDetectable, population, minScanTime, SURFACES, SNR_MIN } from './model.js';
 import { buildScene, SURFACE_LOOK, R, WZ } from './scene.js';
 import { drawMap, drawTrace, drawCurve, fmt, fmtSize, TYPE_COLOR } from './charts.js';
+import { screenCanvas as makeScreen, drawConsole, screenCam } from '../bbp/wafer.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -27,12 +28,12 @@ function recompute() {
 
 // ---------- viewer ----------
 const V = createViewer($('app'));
-V.camera.position.set(55, 45, 75);
-V.controls.target.set(2, 6, 0);
+V.rim.intensity = 0.15;           // the polished wafer mirrors this lamp
 V.controls.minDistance = 6;
 V.controls.maxDistance = 200;
 
-const screenCanvas = document.createElement('canvas');
+const screenCanvas = makeScreen();
+const mapCanvas = document.createElement('canvas');
 const S = await buildScene(V.scene, screenCanvas);
 window.__dbg = { S, V };   // handy in the console
 
@@ -45,32 +46,33 @@ const steps = [
     title: 'Load a wafer that has no pattern yet',
     sub: 'KLA\'s Surfscan® SP7XP checks bare wafers, smooth and rough films and fragile resists, to qualify and monitor tools, processes and materials before any chip pattern exists. The wafer is gripped only at its edge and spun under a fixed laser spot.',
     prompt: 'Pick a <b>surface</b>: rougher films scatter more background light (haze) and the small defects vanish from the map.',
-    cam: [[34, 40, 72], [4, 5, 2]],
-    enter: () => { mode = 'scan'; restartScan(true); show('wafer', 'spindle', 'stage', 'console'); },
+    cam: [[24, 33, 54], [-3, 8.5, 0]],
+    enter: () => { mode = 'scan'; restartScan(true); show('wafer', 'spindle', 'stage', 'coll'); },
   },
   {
     short: 'Illuminate', chapter: 'Unpatterned wafer · Surfscan',
     title: 'Hit it with a DUV laser',
     sub: 'A mirror-smooth wafer reflects the beam away like a mirror; only defects and roughness throw light sideways. A grazing (oblique) beam favours particles standing on the surface; normal illumination (NI, one of KLA\'s named modes) looks straight down into pits.',
     prompt: 'Choose <b>Pit (COP)</b>, then switch <b>Oblique ↔ Normal</b>: the pit is shadowed from a grazing beam.',
-    cam: [[-15, 12, 21], [-2, 6, 0]],
-    enter: () => { mode = 'park'; show('obl', 'ni', 'refl'); },
+    cam: [[-7, 15, 27], [-1, 8.4, 0]],
+    enter: () => { mode = 'park'; show('obl', 'ni', 'refl', 'probe'); },
   },
   {
     short: 'Collect', chapter: 'Unpatterned wafer · Surfscan',
     title: 'Catch the scattered light',
     sub: 'A collector mirror gathers light scattered by the defect onto detectors. Roughness scatters too: that haze is the noise floor. A small sphere scatters as its diameter to the sixth power (Rayleigh), so halving a particle costs 64× in signal.',
     prompt: 'Shrink the <b>probe defect</b> until its pulse sinks into the haze and the trace turns blue.',
-    cam: [[15, 17, 21], [0, 7.5, 0]],
-    enter: () => { mode = 'park'; show('coll', 'det'); },
+    cam: [[5, 13.5, 28], [0, 8.8, 0]],
+    enter: () => { mode = 'park'; show('coll', 'det', 'probe'); },
   },
   {
     short: 'Map', chapter: 'Unpatterned wafer · Surfscan',
     title: 'Map and bin every defect',
     sub: 'Each detection gets a position and a size bin; KLA adds image-based classification (IBC) with machine learning to sort defect types. A slower scan delivers more photons per pixel, which buys sensitivity at the cost of wafers per hour.',
     prompt: 'Stretch the <b>scan time</b>: smaller defects appear on the map, but <b>wafers per hour</b> drops.',
-    cam: [[36, 26, 62], [40, 9, 14]],
-    enter: () => { mode = 'scan'; restartScan(false); show('console', 'wafer'); },
+    cam: screenCam(S.G),
+    // opens on the finished map, then scans again
+    enter: () => { mode = 'scan'; scanClock = LOAD_S + SCAN_S; show(); },
   },
 ];
 const story = createStory(steps, { flyTo: V.flyTo });
@@ -108,7 +110,7 @@ $('missed').addEventListener('click', () => { state.showMissed = !state.showMiss
 const wafer = S.mats.get('wafer_disc')[0];
 const markerColor = new THREE.Color();
 const m4 = new THREE.Matrix4();
-let mapDirty = true;
+let mapDirty = true, minP = 0, lastR = 0;
 
 function changed() {
   recompute();
@@ -119,13 +121,17 @@ function changed() {
   wafer.metalness = look.metalness;
   wafer.iridescence = look.iridescence;
   if (look.iridescenceThicknessRange) wafer.iridescenceThicknessRange = look.iridescenceThicknessRange;
+  S.mirror.visible = look.mirror > 0;
+  S.mirror.material.uniforms.uShare.value = look.mirror;
   // beams
   S.beams.obl.visible = state.illum === 'oblique';
-  S.beams.refl.visible = state.illum === 'oblique';
+  S.beams.refl.visible = S.L.refl.visible = S.L.obl.visible = state.illum === 'oblique';
+  S.L.ni.visible = state.illum === 'normal';
   S.beams.ni.visible = state.illum === 'normal';
   S.spotMesh.scale.set(state.illum === 'oblique' ? 2.92 : 1, 1, 1);   // 1/cos 70° stretch
   // probe marker colour = its type
   S.probeDot.material.color.set(TYPE_COLOR[state.ptype]);
+  S.probeRing.material.color.set(TYPE_COLOR[state.ptype]);
   S.probeDot.scale.setScalar(0.6 + 0.25 * Math.log10(state.psize / 1e-8));
 
   // HUD text
@@ -144,13 +150,23 @@ function changed() {
   $('r-snr').className = pc.caught ? 'good' : 'bad';
   $('r-verdict').textContent = pc.caught ? `caught · ${pc.via}` : 'missed: below threshold';
   $('r-verdict').className = pc.caught ? 'good' : 'bad';
-  $('r-minp').textContent = fmtSize(minDetectable(env, 'particle', state.pcc));
+  minP = minDetectable(env, 'particle', state.pcc);
+  $('r-minp').textContent = fmtSize(minP);
   $('r-minpit').textContent = fmtSize(minDetectable(env, 'pit', state.pcc));
   $('r-minres').textContent = fmtSize(minDetectable(env, 'residue', state.pcc));
   $('r-T').textContent = `${env.T.toFixed(1)} s + 15 s handling`;
   $('r-wph').textContent = env.wph.toFixed(0);
   drawCurve($('curve'), { env, pcc: state.pcc, probeType: state.ptype, probeD: state.psize });
   mapDirty = true;
+}
+
+/** Operator console: the live map, the bins and what this recipe costs. */
+function drawScreen(caught, shown) {
+  const n = { particle: 0, pit: 0, residue: 0 };
+  pop.forEach((d, i) => { if (results[i].caught && d.r <= lastR) n[d.type]++; });
+  const rows = [['DEFECTS CAUGHT', `${caught} / ${shown}`, '#6dffb0'], ['PARTICLES', String(n.particle), TYPE_COLOR.particle], ['PITS (COP)', String(n.pit), TYPE_COLOR.pit],
+    ['RESIDUES', String(n.residue), TYPE_COLOR.residue], ['SMALLEST PARTICLE', fmtSize(minP)], ['WAFERS / HOUR', env.wph.toFixed(0)]];
+  drawConsole(screenCanvas, `WAFER MAP · ${SURFACES[state.surface].label.toUpperCase()}`, rows, `scan ${env.T.toFixed(0)} s`).drawImage(mapCanvas, 66, 92, 700, 700);
 }
 
 // ---------- scan animation ----------
@@ -212,23 +228,21 @@ function frame(now) {
   const onTrack = Math.abs(rs - PROBE.r * 100) < 0.6 ? 1 : 0;
   const flash = onTrack * Math.exp(-((angDist / 0.09) ** 2));
   const strength = Math.min(1, probeResp.snr / (2 * SNR_MIN));
-  S.rays.forEach((r) => { r.material.opacity = flash * (0.15 + 0.85 * strength); });
-  S.mats.get('detectors_').forEach((m) => m.emissive.setRGB(0.1 * flash * strength, 0.9 * flash * strength, 0.5 * flash * strength));
+  S.rays.forEach((r) => r.userData.set(flash * (0.1 + 0.9 * strength)));
+  S.mats.get('lit_ring').forEach((m) => m.emissive.setRGB(0.4 * flash * strength, 5 * flash * strength, 2.2 * flash * strength));
   // haze glow: brighter spot halo on rougher surfaces
   const hazeLevel = Math.min(1, Math.log10(1 + env.H * 1e8) / 3.2);
-  S.glow.material.opacity = 0.18 + 0.5 * hazeLevel + 0.3 * flash * strength;
-  S.glow.scale.setScalar(0.8 + 1.6 * hazeLevel + 1.2 * flash * strength);
-
-  // dome see-through when we look inside it
-  const domeOpacity = story.index === 1 || story.index === 2 ? 0.22 : 1;
-  S.mats.get('collector_dome').forEach((m) => { m.opacity += (domeOpacity - m.opacity) * Math.min(1, dt * 4); m.depthWrite = m.opacity > 0.9; });
+  S.glow.material.opacity = 0.25 + 0.5 * hazeLevel + 0.25 * flash * strength;
+  S.glow.scale.setScalar(1.2 + 3 * hazeLevel + 2 * flash * strength);
 
   // markers + map
   const scannedRounded = Math.round(scannedR * 400) / 400;
   if (mapDirty || scannedRounded !== lastScanned) {
+    lastR = scannedR;
     updateMarkers(scannedR);
     const probeInfo = { ...PROBE, caught: probeResp.caught };
-    const { caught, shown } = drawMap(screenCanvas, { pop, results, scannedR, showMissed: state.showMissed, probe: probeInfo, w: 512, h: 320 });
+    const { caught, shown } = drawMap(mapCanvas, { pop, results, scannedR, showMissed: state.showMissed, probe: probeInfo, w: 700, h: 700, title: false, dot: 2.3, bg: '#081019' });
+    drawScreen(caught, shown);
     S.screenTex.needsUpdate = true;
     $('r-map').textContent = `${caught} caught of ${shown} passed`;
     lastScanned = scannedRounded;

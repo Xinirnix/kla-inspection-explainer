@@ -37,9 +37,13 @@ python3 tools/blender/icos.py     src/icos/icos.glb
 
 Every part is parented to a `G_<group>` empty; the page animates those empties. Only geometry and a baked ambient-occlusion map come from the GLB. Colours, metalness, roughness and glow are set in JS (the `MATERIALS` rules in each `scene.js`), so they can be tuned without re-running Blender.
 
+## Shared viewer
+
+`src/shared/viewer.js` gives every walkthrough the clean-room floor, backdrop, lights and glow, centres the subject in the part of the screen the panels leave free, and keeps labels off the panels and off each other (mark an extra floating panel with `data-hud`). Colours made with `glow(hex, k)` shine through the bloom pass; surfaces are capped at light grey. Bloom and then resolution are dropped when frames get slow; `?q=high` or `?q=low` pins the quality. `#step-3` in the address opens that step.
+
 ## Adding an explainer
 
-Same as crossfixx-explainer: create `<slug>/index.html` (script `/src/<slug>/main.js`, a `← All` hub link), put the code in `src/<slug>/`, add `src/<slug>/meta.js` with `title`, `summary`, `tags`, `order` and an optional `thumb`. No shared file needs editing. Use relative links between pages (`../`), because the site is served under `/kla-inspection-explainer/`.
+Same as crossfixx-explainer: create `<slug>/index.html` (script `/src/<slug>/main.js`, a `← All` hub link), put the code in `src/<slug>/`, add `src/<slug>/meta.js` with `title`, `summary`, `tags`, `group` (`start`, `wafer`, `metro`, `pack` or `ref`: the section on the landing page), `order` (also the order the "Next tool" button follows) and an optional `thumb`. No shared file needs editing. Use relative links between pages (`../`), because the site is served under `/kla-inspection-explainer/`.
 
 ## Search engines and link previews
 

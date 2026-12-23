@@ -5,8 +5,7 @@ const MUTED = '#8b94a3';
 const GRID = 'rgba(255,255,255,0.08)';
 const MONO = '10px "IBM Plex Mono", monospace';
 
-function fit(canvas, w, h) {
-  const dpr = Math.min(window.devicePixelRatio, 2);
+function fit(canvas, w, h, dpr = Math.min(window.devicePixelRatio, 2)) {
   if (canvas.width !== w * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; }
   const g = canvas.getContext('2d');
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -24,8 +23,8 @@ export function gapColor(gap) {
 }
 
 /** Bottom view of the part: every ball coloured by its gap to the seating plane. */
-export function drawHeightMap(canvas, { part, seat, w = 272, h = 230 }) {
-  const g = fit(canvas, w, h);
+export function drawHeightMap(canvas, { part, seat, w = 272, h = 230, dpr }) {
+  const g = fit(canvas, w, h, dpr);
   const s = (Math.min(w, h - 20) - 16) / PKG_MM;
   const cx = w / 2, cy = (h - 20) / 2 + 4;
   g.fillStyle = '#123828';
@@ -146,8 +145,8 @@ export function drawCamPatch(canvas, { kind, illum, colour, pixUm, res, w = 272,
   g.textAlign = 'left';
 }
 
-/** Defect-score histograms of good and bad parts with the reject cut. */
-export function drawBinning(canvas, { bin, cut, w = 272, h = 130 }) {
+/** Defect-score histograms of good and bad parts with the reject cut; dots are the parts now in the pick head. */
+export function drawBinning(canvas, { bin, cut, parts = [], w = 272, h = 150 }) {
   const g = fit(canvas, w, h);
   const x0 = -4, x1 = 9;
   const X = (x) => 6 + ((x - x0) / (x1 - x0)) * (w - 12);
@@ -168,6 +167,12 @@ export function drawBinning(canvas, { bin, cut, w = 272, h = 130 }) {
   g.setLineDash([4, 3]);
   g.beginPath(); g.moveTo(X(cut), 4); g.lineTo(X(cut), h - 18); g.stroke();
   g.setLineDash([]);
+  for (const p of parts) {
+    const x = Math.max(X(x0) + 5, Math.min(X(x1) - 5, X(p.score)));
+    g.fillStyle = p.bad ? '#ff6b8a' : '#5fd3ff';
+    g.beginPath(); g.arc(x, h - 25, 4, 0, 7); g.fill();
+    g.strokeStyle = p.reject ? '#fff' : 'rgba(0,0,0,0.6)'; g.lineWidth = 1.5; g.stroke(); g.lineWidth = 1;
+  }
   g.fillStyle = MUTED; g.font = MONO;
   g.fillText('good parts', X(-1.4), h - 4);
   g.fillText('defective', X(bin.dprime - 1), h - 4);

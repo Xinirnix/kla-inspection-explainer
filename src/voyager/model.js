@@ -35,7 +35,7 @@ export function orders({ pitchNm, incDeg }) {
   const list = [];
   const M = Math.ceil(2 / f) + 1;
   for (let m = -M; m <= M; m++) for (let n = -M; n <= M; n++) {
-    const u = -si + m * f, v = n * f;
+    const u = si + m * f, v = n * f;      // the laser comes from -x, so the mirror beam leaves towards +x
     if (u * u + v * v <= 1) list.push({ m, n, u, v, collected: u * u + v * v <= NA_COLLECT ** 2, specular: m === 0 && n === 0 });
   }
   return list;

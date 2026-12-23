@@ -108,6 +108,22 @@ export function saxs(h, { nq = 90, qzMax = 0.006 } = {}) {
   }
   return img;
 }
+/**
+ * Hole tilt (degrees) read back from the pattern. A tilted axis moves order n along qz by -qx·tan(tilt),
+ * so +n and -n slide in opposite directions. (Their summed intensities stay equal, so that is no signal.)
+ */
+export function tiltFromSaxs(img, { n = 1, qzMax = 0.006 } = {}) {
+  const nq = img[0].length, dq = (2 * qzMax) / (nq - 1);
+  const centre = (row) => {
+    let m = 0;
+    row.forEach((v, k) => { if (v > row[m]) m = k; });
+    m = Math.max(1, Math.min(nq - 2, m));                  // parabola through the peak and its neighbours
+    const [a, b, c] = [row[m - 1], row[m], row[m + 1]], den = a - 2 * b + c;
+    return -qzMax + dq * (m + (den ? (0.5 * (a - c)) / den : 0));
+  };
+  const qx = (2 * Math.PI * n) / PITCH_NM;
+  return (Math.atan(-(centre(img[ORDERS + n]) - centre(img[ORDERS - n])) / (2 * qx)) * 180) / Math.PI;
+}
 /** Shape precision from photon counts: σ ∝ 1/√(flux·time) [assumed scale]. */
 export function xrayPrecision(seconds) {
   const counts = 2e5 * seconds;

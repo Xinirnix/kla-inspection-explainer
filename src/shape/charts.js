@@ -15,20 +15,22 @@ function fit(canvas, w, h) {
 }
 
 /** Cross-section through three neighbouring holes; the thinnest wall is marked. */
-export function drawProfile(canvas, { hole: h, st, w = 272, h: H = 210 }) {
+export function drawProfile(canvas, { hole: h, st, w = 272, h: H = 210, bare = false }) {
   const g = fit(canvas, w, H);
   const p = profile(h, 80);
-  const xs = (w - 20) / (PITCH_NM * 3), zs = (H - 26) / h.depth;
+  const mx = bare ? 0 : 10, my = bare ? 0 : 6;          // bare: the slice fills the canvas (3D texture)
+  const xs = (w - 2 * mx) / (PITCH_NM * 3), zs = (H - (bare ? 0 : 26)) / h.depth;
   const cx = w / 2;
-  g.fillStyle = '#1b2a44'; g.fillRect(10, 6, w - 20, h.depth * zs);
-  for (let k = 0; k < 40; k++) { g.fillStyle = k % 2 ? 'rgba(95,211,255,0.06)' : 'rgba(0,0,0,0)'; g.fillRect(10, 6 + (k * h.depth * zs) / 40, w - 20, (h.depth * zs) / 40); }
+  g.fillStyle = '#1b2a44'; g.fillRect(mx, my, w - 2 * mx, h.depth * zs);
+  for (let k = 0; k < 40; k++) { g.fillStyle = k % 2 ? 'rgba(95,211,255,0.06)' : 'rgba(0,0,0,0)'; g.fillRect(mx, my + (k * h.depth * zs) / 40, w - 2 * mx, (h.depth * zs) / 40); }
   for (const off of [-PITCH_NM, 0, PITCH_NM]) {
     g.beginPath();
-    p.forEach((s, i) => { const x = cx + (off + s.x - s.r) * xs, y = 6 + s.z * zs; i ? g.lineTo(x, y) : g.moveTo(x, y); });
-    [...p].reverse().forEach((s) => g.lineTo(cx + (off + s.x + s.r) * xs, 6 + s.z * zs));
+    p.forEach((s, i) => { const x = cx + (off + s.x - s.r) * xs, y = my + s.z * zs; i ? g.lineTo(x, y) : g.moveTo(x, y); });
+    [...p].reverse().forEach((s) => g.lineTo(cx + (off + s.x + s.r) * xs, my + s.z * zs));
     g.closePath(); g.fillStyle = '#05080e'; g.fill();
     g.strokeStyle = off === 0 ? '#9fe6ff' : 'rgba(159,230,255,0.5)'; g.stroke();
   }
+  if (bare) return;
   // straight reference axis and the landing target at the bottom
   g.setLineDash([3, 3]); g.strokeStyle = 'rgba(255,255,255,0.35)';
   g.beginPath(); g.moveTo(cx, 6); g.lineTo(cx, 6 + h.depth * zs); g.stroke(); g.setLineDash([]);
@@ -52,7 +54,7 @@ export function drawSpectra(canvas, { fitR, w = 272, h = 120 }) {
   fitR.meas.forEach((v, i) => { if (i % 2 === 0) g.fillRect(X(LAMBDAS[i]) - 1, Y(v) - 1, 2.4, 2.4); });
   g.strokeStyle = '#5fd3ff'; g.lineWidth = 1.5; g.beginPath();
   fitR.model.forEach((v, i) => (i ? g.lineTo(X(LAMBDAS[i]), Y(v)) : g.moveTo(X(LAMBDAS[i]), Y(v)))); g.stroke();
-  g.fillStyle = MUTED; for (const l of [300, 500, 700, 900]) g.fillText(String(l), X(l) - 9, h - 3);
+  g.fillStyle = MUTED; for (const l of [300, 500, 700, 900]) g.fillText(String(l), Math.min(X(l) - 9, w - 19), h - 3);
   g.fillStyle = '#ffb35c'; g.fillText('measured', w - 120, 14);
   g.fillStyle = '#5fd3ff'; g.fillText('model', w - 60, 14);
 }
@@ -71,7 +73,7 @@ export function drawChi(canvas, { fitR, cd, hh, hTrue, w = 272, h = 110 }) {
   const X = (v) => 26 + ((v - cd0) / (cd1 - cd0)) * (w - 30), Y = (v) => 4 + ((h1 - v) / (h1 - h0)) * (h - 22);
   g.strokeStyle = '#fff'; g.strokeRect(X(cd) - 3, Y(hh) - 3, 6, 6);
   g.fillStyle = '#6dffb0'; g.beginPath(); g.arc(X(fitR.best.cd), Y(fitR.best.h), 3, 0, 7); g.fill();
-  g.fillStyle = MUTED; g.fillText('CD →', w - 34, h - 4); g.fillText('height ↑', 0, 12);
+  g.fillStyle = MUTED; g.fillText('CD →', w - 34, h - 4); g.save(); g.translate(16, h - 34); g.rotate(-Math.PI / 2); g.fillText('height →', 0, 0); g.restore();
   g.fillText('dark = good fit · ● best · □ yours', 26, h - 4);
 }
 

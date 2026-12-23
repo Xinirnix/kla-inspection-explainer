@@ -23,6 +23,15 @@
     </nav>
 
     <aside class="readout">
+      <section data-step="0">
+        <h2>This scan</h2>
+        <dl>
+          <dt>Die rows scanned</dt><dd id="r-done"></dd>
+          <dt>Scan time per wafer</dt><dd id="r-T0"></dd>
+          <dt>Wafers / hour</dt><dd id="r-wph0"></dd>
+          <dt>Smallest defect caught</dt><dd id="r-min0"></dd>
+        </dl>
+      </section>
       <section data-step="1 2">
         <h2>Fourier plane · where the light goes</h2>
         <canvas id="pupil"></canvas>
@@ -38,7 +47,7 @@
         <canvas id="dose"></canvas>
         <dl>
           <dt>Defect SNR</dt><dd id="r-snr3"></dd>
-          <dt>Resist shrink</dt><dd id="r-shrink"></dd>
+          <dt>Resist shrink / limit</dt><dd id="r-shrink"></dd>
           <dt>Dose to catch it, old sensor</dt><dd id="r-need-old"></dd>
           <dt>Dose to catch it, new sensor</dt><dd id="r-need-new"></dd>
           <dt>Wafers / hour</dt><dd id="r-wph"></dd>

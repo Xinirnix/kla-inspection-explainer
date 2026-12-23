@@ -3,8 +3,7 @@ import { seeThrough, SENSORS, SNR_MIN, pdf, sortCost } from './model.js';
 
 const MUTED = '#8b94a3';
 const MONO = '10px "IBM Plex Mono", monospace';
-function fit(canvas, w, h) {
-  const dpr = Math.min(window.devicePixelRatio, 2);
+function fit(canvas, w, h, dpr = Math.min(window.devicePixelRatio, 2)) {
   if (canvas.width !== w * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; }
   canvas.style.height = `${h}px`;
   const g = canvas.getContext('2d');
@@ -39,8 +38,8 @@ export function drawSpectrum(canvas, { o, w = 272, h = 140 }) {
   const Y = (v) => h - 18 - v * (h - 32);
   // SWIR band shading
   g.fillStyle = 'rgba(178,107,255,0.08)'; g.fillRect(X(1000), 8, X(1700) - X(1000), h - 26);
-  g.fillStyle = 'rgba(178,107,255,0.8)'; g.fillText('short-wave IR', X(1380), h - 24);
-  g.fillStyle = 'rgba(255,255,255,0.5)'; g.fillText('visible · NIR', X(640), h - 24);
+  g.fillStyle = 'rgba(178,107,255,0.8)'; g.fillText('short-wave IR', X(1330), 18);
+  g.fillStyle = 'rgba(255,255,255,0.5)'; g.fillText('visible · NIR', X(620), 18);
   g.strokeStyle = 'rgba(255,255,255,0.12)'; g.beginPath(); g.moveTo(26, Y(0)); g.lineTo(w - 6, Y(0)); g.stroke();
   const line = (f, col, dash = []) => {
     g.setLineDash(dash); g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath();
@@ -51,7 +50,7 @@ export function drawSpectrum(canvas, { o, w = 272, h = 140 }) {
   line((l) => seeThrough({ ...o, lnm: l }).T / 0.48, '#5fd3ff');
   g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(X(o.lnm), 8); g.lineTo(X(o.lnm), h - 18); g.stroke();
   g.fillStyle = MUTED;
-  for (const l of [700, 900, 1100, 1300, 1500, 1700]) g.fillText(String(l), X(l) - 10, h - 5);
+  for (const l of [700, 900, 1100, 1300, 1500, 1700]) g.fillText(String(l), Math.min(w - 26, X(l) - 12), h - 5);
   g.fillStyle = '#5fd3ff'; g.fillText('light through the die', 30, 50);
   g.fillStyle = '#ffb35c'; g.fillText('sensor QE', 30, 62);
 }
@@ -88,7 +87,7 @@ export function drawSidewall(canvas, { r, w = 272, h = 86, seed = 7 }) {
 /** The die unfolded: which module looks at which face. */
 export function drawNet(canvas, { mods, w = 272, h = 150 }) {
   const g = fit(canvas, w, h);
-  const s = 38, cx = w / 2 - s / 2 - s / 2, cy = 2 + s;
+  const s = 44, cx = w / 2 - s, cy = 2 + s;
   const faces = [
     ['top', cx, cy, mods.top ? '#5fd3ff' : null], ['bottom', cx + 2 * s, cy, mods.bot ? '#5fd3ff' : null],
     ['side', cx - s, cy, mods.swir ? '#b26bff' : null], ['side', cx + s, cy, mods.swir ? '#b26bff' : null],
@@ -125,8 +124,8 @@ export function drawRows(canvas, { cov, w = 272 }) {
 }
 
 /** Crack-score distributions for good and cracked dies, and the reject cut. */
-export function drawSort(canvas, { dprime, cut, o, best, w = 272, h = 170 }) {
-  const g = fit(canvas, w, h);
+export function drawSort(canvas, { dprime, cut, o, best, w = 272, h = 170, dpr }) {
+  const g = fit(canvas, w, h, dpr);
   const x0 = -3.5, x1 = 8.5, top = 92;
   const X = (x) => 6 + ((x - x0) / (x1 - x0)) * (w - 12);
   const Y = (y) => top - 14 - (y / 0.42) * (top - 26);

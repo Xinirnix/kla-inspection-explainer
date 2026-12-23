@@ -28,41 +28,37 @@ export function drawVia(canvas, { ov, v, w = 272, h = 150 }) {
   g.beginPath(); g.arc(cx, cy, (VIA_NM / 2) * s, 0, 7); g.stroke(); g.setLineDash([]);
   g.fillStyle = v.short ? 'rgba(255,107,138,0.85)' : v.open ? 'rgba(255,179,92,0.85)' : 'rgba(95,211,255,0.85)';
   g.beginPath(); g.arc(cx + ov * s, cy, (VIA_NM / 2) * s, 0, 7); g.fill();
-  g.fillStyle = MUTED; g.fillText(`lines ${LINE_NM} nm at ${PITCH_NM} nm pitch · via ${VIA_NM} nm · dashed = perfect`, 2, h - 2);
+  g.fillStyle = MUTED; g.fillText(`line ${LINE_NM}, pitch ${PITCH_NM}, via ${VIA_NM} nm · dash: ideal`, 2, h - 2);
 }
 
-/** What the imaging tool sees: inner grating (buried layer) and outer grating (resist), with profiles. */
-export function drawTarget(canvas, { r, ov, w = 272, h = 120 }) {
+/** What the imaging tool sees: two quadrants of resist bars, two of buried bars, with their centres. */
+export function drawTarget(canvas, { r, ov, w = 272, h = 178 }) {
   const g = fit(canvas, w, h);
   g.fillStyle = '#0a0f1a'; g.fillRect(0, 0, w, h);
-  const cx = w / 2, cy = h / 2 - 8, sc = 1.2;
-  // outer: resist bars (layer N), inner: buried bars (layer N−1), brightness = contrast
-  const bar = (x, y, ww, hh, c) => { g.fillStyle = c; g.fillRect(x, y, ww, hh); };
-  const rc = Math.round(80 + 170 * r.cr), bc = Math.round(30 + 220 * r.cb);
-  for (let k = -3; k <= 3; k++) {
-    bar(cx - 92 + k * 6 + ov * sc, cy - 36, 3, 18, `rgb(${rc},${rc},${rc})`);
-    bar(cx + 70 + k * 6 + ov * sc, cy - 36, 3, 18, `rgb(${rc},${rc},${rc})`);
-    bar(cx - 50 + k * 6, cy - 14, 3, 18, `rgb(${bc},${Math.round(bc * 0.9)},${Math.round(bc * 0.7)})`);
-    bar(cx + 30 + k * 6, cy - 14, 3, 18, `rgb(${bc},${Math.round(bc * 0.9)},${Math.round(bc * 0.7)})`);
-  }
+  const cx = w / 2, sc = 2.5, bw = 9, pitch = 19, bh = 40, off = 62;     // sc: px per nm of overlay
+  const rc = Math.round(60 + 170 * r.cr);
+  const row = (y, side, dx, col) => { g.fillStyle = col; for (let k = -2; k <= 2; k++) g.fillRect(cx + side * off + k * pitch - bw / 2 + dx, y, bw, bh); };
+  const buried = `rgba(255,179,92,${Math.max(0.03, Math.min(1, r.cb * 1.6))})`;
+  row(18, 1, 0, buried); row(66, -1, 0, buried);
+  row(18, -1, ov * sc, `rgb(${rc * 0.6 | 0},${rc},${rc})`); row(66, 1, ov * sc, `rgb(${rc * 0.6 | 0},${rc},${rc})`);
   // centre of symmetry of each layer
-  g.strokeStyle = '#5fd3ff'; g.beginPath(); g.moveTo(cx + ov * sc, cy - 42); g.lineTo(cx + ov * sc, cy - 16); g.stroke();
-  g.strokeStyle = '#ffb35c'; g.beginPath(); g.moveTo(cx, cy - 18); g.lineTo(cx, cy + 8); g.stroke();
-  g.fillStyle = '#5fd3ff'; g.fillText('resist layer (N)', 4, 12);
-  g.fillStyle = '#ffb35c'; g.fillText('buried layer (N−1)', 4, cy + 4);
-  // intensity profile of the buried grating with noise, scaled to the contrast
-  const y0 = h - 16;
+  g.strokeStyle = '#5fd3ff'; g.beginPath(); g.moveTo(cx + ov * sc, 14); g.lineTo(cx + ov * sc, 110); g.stroke();
+  g.strokeStyle = '#ffb35c'; g.beginPath(); g.moveTo(cx, 14); g.lineTo(cx, 110); g.stroke();
+  g.fillStyle = '#5fd3ff'; g.fillText('resist (N)', 4, 11);
+  g.fillStyle = '#ffb35c'; g.fillText('buried (N−1)', w - 78, 11);
+  // brightness along the buried bars, with camera noise
+  const y0 = h - 18;
   g.strokeStyle = 'rgba(255,179,92,0.9)'; g.beginPath();
   let s = 5;
   for (let x = 0; x < w; x++) {
     s = (s * 16807) % 2147483647;
-    const n = (s / 2147483647 - 0.5) * 0.25;
-    const inBar = [-50, 30].some((o) => { const d = x - (cx + o); return d > -20 && d < 22 && ((d + 20) % 6) < 3; });
-    const yv = y0 - 22 * ((inBar ? r.cb : 0) + n * 0.4);
+    const n = (s / 2147483647 - 0.5) * 0.1;
+    const inBar = [-1, 1].some((q) => { const d = x - (cx + q * off) + 2 * pitch + bw / 2; return d >= 0 && d < 5 * pitch && d % pitch < bw; });
+    const yv = y0 - 34 * ((inBar ? r.cb : 0) + n);
     x ? g.lineTo(x, yv) : g.moveTo(x, yv);
   }
   g.stroke();
-  g.fillStyle = MUTED; g.fillText('buried-layer signal along the target', 4, h - 2);
+  g.fillStyle = MUTED; g.fillText('brightness across the buried bars', 4, h - 4);
 }
 
 /** Total error of the imaging measurement against wavelength, with the current and best λ. */
@@ -81,7 +77,7 @@ export function drawImagingSweep(canvas, { o, lnm, best, w = 272, h = 118 }) {
   pts.forEach(([l, r], i) => (i ? g.lineTo(X(l), Y(r.tmu)) : g.moveTo(X(l), Y(r.tmu)))); g.stroke();
   g.fillStyle = '#6dffb0'; g.beginPath(); g.arc(X(best.lnm), Y(best.tmu), 3, 0, 7); g.fill();
   g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(X(lnm), 4); g.lineTo(X(lnm), h - 18); g.stroke();
-  g.fillStyle = MUTED; for (const l of [400, 500, 600, 700, 800, 900]) g.fillText(String(l), X(l) - 9, h - 3);
+  g.fillStyle = MUTED; for (const l of [400, 500, 600, 700, 800, 900]) g.fillText(String(l), Math.min(X(l) - 9, w - 19), h - 3);
   g.fillStyle = '#5fd3ff'; g.fillText('total error (0–3 nm)', w - 128, 14);
   g.fillStyle = '#ffb35c'; g.fillText('buried contrast', w - 128, 26);
 }
@@ -113,7 +109,7 @@ export function drawScatterSweep(canvas, { o, lRecipe, lUsed, w = 272, h = 150 }
   g.setLineDash([3, 3]); g.strokeStyle = 'rgba(255,255,255,0.6)';
   g.beginPath(); g.moveTo(X(lRecipe), 4); g.lineTo(X(lRecipe), h - 18); g.stroke(); g.setLineDash([]);
   g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(X(lUsed), 4); g.lineTo(X(lUsed), h - 18); g.stroke();
-  g.fillStyle = MUTED; for (const l of [500, 600, 700, 800, 900]) g.fillText(String(l), X(l) - 9, h - 3);
+  g.fillStyle = MUTED; for (const l of [500, 600, 700, 800, 900]) g.fillText(String(l), Math.min(X(l) - 9, w - 19), h - 3);
   g.fillStyle = 'rgba(10,14,24,0.8)'; g.fillRect(26, 6, 130, 26); g.fillRect(w - 102, 6, 98, 14);
   g.fillStyle = '#ffb35c'; g.fillText('sensitivity K', 28, 16);
   g.fillStyle = '#ff6b8a'; g.fillText('overlay error (±3 nm)', 28, 28);

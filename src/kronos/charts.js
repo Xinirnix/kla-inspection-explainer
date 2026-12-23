@@ -3,8 +3,7 @@ import { DOF_UM, R_MM } from './model.js';
 
 const MUTED = '#8b94a3';
 const MONO = '10px "IBM Plex Mono", monospace';
-function fit(canvas, w, h) {
-  const dpr = Math.min(window.devicePixelRatio, 2);
+function fit(canvas, w, h, dpr = Math.min(window.devicePixelRatio, 2)) {
   if (canvas.width !== w * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; }
   const g = canvas.getContext('2d');
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -79,8 +78,8 @@ export function drawRdl(canvas, { ls, size, type, r, kept, w = 272, h = 150 }) {
 }
 
 /** One die: RDL care area, pads, dummy fill and logo; noise hits in what is inspected. */
-export function drawDie(canvas, { careFrac, designwise, nuisance, w = 272, h = 150 }) {
-  const g = fit(canvas, w, h);
+export function drawDie(canvas, { careFrac, designwise, nuisance, w = 272, h = 150, dpr }) {
+  const g = fit(canvas, w, h, dpr);
   g.fillStyle = '#0b1220'; g.fillRect(0, 0, w, h);
   const W = h - 16, x0 = 8, y0 = 8;
   // regions: RDL fan-out (top), pads (ring), dummy fill (bottom-right), logo (bottom-left)

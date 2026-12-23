@@ -15,22 +15,22 @@ function fit(canvas, w, h) {
 }
 
 /** Wafer map: revealed defects (r <= scanned radius), coloured by bin. */
-export function drawMap(canvas, { pop, results, scannedR, showMissed, probe, w = 280, h = 280, title = true }) {
+export function drawMap(canvas, { pop, results, scannedR, showMissed, probe, w = 280, h = 280, title = true, dot = 1, bg = '#060a12' }) {
   const g = fit(canvas, w, h);
   g.clearRect(0, 0, w, h);
-  g.fillStyle = '#060a12';
+  g.fillStyle = bg;
   g.fillRect(0, 0, w, h);
   const cx = w / 2, cy = h / 2 + (title ? 8 : 0), rr = Math.min(w, h) / 2 - (title ? 22 : 10);
-  g.fillStyle = '#0d1422';
+  g.fillStyle = '#142238';
   g.beginPath(); g.arc(cx, cy, rr, 0, Math.PI * 2); g.fill();
-  g.strokeStyle = 'rgba(95,211,255,0.35)';
-  g.lineWidth = 1;
+  g.strokeStyle = 'rgba(95,211,255,0.6)';
+  g.lineWidth = dot;
   g.stroke();
   // notch
-  g.fillStyle = '#060a12';
+  g.fillStyle = bg;
   g.beginPath(); g.arc(cx, cy + rr, 4, 0, Math.PI * 2); g.fill();
   // scanned area
-  g.fillStyle = 'rgba(95,211,255,0.06)';
+  g.fillStyle = 'rgba(95,211,255,0.1)';
   g.beginPath(); g.arc(cx, cy, rr * Math.min(1, scannedR / WAFER_R), 0, Math.PI * 2); g.fill();
 
   let caught = 0, shown = 0;
@@ -39,7 +39,7 @@ export function drawMap(canvas, { pop, results, scannedR, showMissed, probe, w =
     shown++;
     const res = results[i];
     const x = cx + (d.x / WAFER_R) * rr, y = cy - (d.y / WAFER_R) * rr;
-    const size = d.type === 'residue' ? 2.6 : 1.4 + Math.max(0, Math.log10(d.d / 1e-8)) * 1.6;
+    const size = dot * (d.type === 'residue' ? 2.6 : 1.4 + Math.max(0, Math.log10(d.d / 1e-8)) * 1.6);
     if (res.caught) {
       caught++;
       g.fillStyle = TYPE_COLOR[d.type];
@@ -53,7 +53,7 @@ export function drawMap(canvas, { pop, results, scannedR, showMissed, probe, w =
     const x = cx + (probe.x / WAFER_R) * rr, y = cy - (probe.y / WAFER_R) * rr;
     g.strokeStyle = probe.caught ? '#ffb35c' : 'rgba(255,179,92,0.5)';
     g.setLineDash(probe.caught ? [] : [2, 2]);
-    g.beginPath(); g.arc(x, y, 6, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(x, y, 6 * dot, 0, Math.PI * 2); g.stroke();
     g.setLineDash([]);
   }
   if (title) {
@@ -88,7 +88,7 @@ export function drawTrace(canvas, { resp, phase, w = 272, h = 110 }) {
   g.beginPath(); g.moveTo(0, y(thr)); g.lineTo(w, y(thr)); g.stroke();
   g.setLineDash([]);
   g.fillStyle = 'rgba(255,107,138,0.85)';
-  g.font = '10px "IBM Plex Mono", monospace';
+  g.font = '11px "IBM Plex Mono", monospace';
   g.fillText(`threshold (SNR ${SNR_MIN})`, 4, y(thr) - 4);
   // noise + pulse (deterministic pseudo-noise so it does not flicker per frame)
   g.strokeStyle = resp.caught ? '#6dffb0' : '#5fd3ff';
@@ -96,7 +96,7 @@ export function drawTrace(canvas, { resp, phase, w = 272, h = 110 }) {
   g.beginPath();
   for (let i = 0; i < N; i++) {
     const t = i / N;
-    const n = gauss(i * 7.31 + Math.floor(phase * 0) + 1);
+    const n = gauss(i * 7.31 + 1);
     const dist = Math.min(Math.abs(t - 0.5), 1 - Math.abs(t - 0.5));
     const pulse = resp.S * Math.exp(-((dist / 0.012) ** 2));
     const v = Math.max(0, mean + n * sd + pulse);
@@ -109,7 +109,7 @@ export function drawTrace(canvas, { resp, phase, w = 272, h = 110 }) {
   g.strokeStyle = 'rgba(155,123,255,0.8)';
   g.beginPath(); g.moveTo(cx, 0); g.lineTo(cx, h - 12); g.stroke();
   g.fillStyle = MUTED;
-  g.fillText('one revolution →', w - 96, h - 2);
+  g.fillText('one revolution →', w - 116, h - 2);
   g.fillText(`haze ≈ ${fmt(mean)} ph`, 4, h - 2);
 }
 
@@ -124,7 +124,7 @@ export function drawCurve(canvas, { env, pcc, probeType, probeD, w = 272, h = 15
   const Y = (s) => T + (1 - (Math.log10(Math.max(1e-3, s)) - s0) / (s1 - s0)) * (h - T - B);
   g.strokeStyle = GRID;
   g.fillStyle = MUTED;
-  g.font = '10px "IBM Plex Mono", monospace';
+  g.font = '11px "IBM Plex Mono", monospace';
   for (const [d, t] of [[10e-9, '10 nm'], [100e-9, '100 nm'], [1e-6, '1 µm'], [10e-6, '10 µm']]) {
     g.beginPath(); g.moveTo(X(d), T); g.lineTo(X(d), h - B); g.stroke();
     g.textAlign = d === 10e-9 ? 'left' : d === 10e-6 ? 'right' : 'center';

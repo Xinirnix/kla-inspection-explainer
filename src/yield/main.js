@@ -2,7 +2,7 @@ import '../shared/story.css';
 import './style.css';
 import * as THREE from 'three';
 import { createViewer, createStory } from '../shared/viewer.js';
-import { yieldModel, defectMap, controlLimit, chartSeries, sampling, monthlyCost, bestSampling, BASE_MEAN } from './model.js';
+import { F_STEPS, WAFERS_PER_LOT, yieldModel, defectMap, controlLimit, chartSeries, sampling, monthlyCost, bestSampling, BASE_MEAN } from './model.js';
 import { buildScene, RAIL_Y, ETCH_X, INSP_X, ETCH_PORT, INSP_PORT } from './scene.js';
 import { drawWafer, drawControl, drawLots, drawCost } from './charts.js';
 
@@ -13,51 +13,54 @@ let ym, cl, sm, co, best;
 const V = createViewer($('app'), { fov: 30 });
 V.controls.minDistance = 10;
 V.controls.maxDistance = 400;
-const screenCanvas = document.createElement('canvas'); screenCanvas.width = 640; screenCanvas.height = 400;
-const S = await buildScene(V.scene, { screenCanvas });
+const W_STEPS = [1, 2, 3, 5, 8, 25];
+const S = await buildScene(V.scene, { slots: { nf: F_STEPS.length, nw: W_STEPS.length } });
 window.__dbg = { S, V };
 
 const CH = 'Yield and sampling';
+// wide subjects need more distance on a phone than the shared portrait back-off gives
+const far = (p, t, k = 1.25) => [innerWidth < 700 ? p.map((v, i) => t[i] + (v - t[i]) * k) : p, t];
 const steps = [
   {
     short: 'Yield', chapter: CH,
     title: 'One killer defect, one dead die',
     sub: 'A die works only if no killer defect lands on it. With D defects per cm² and a die of A cm², the Poisson yield is exp(−D·A). Real defects cluster, so more of them share a die that was dead anyway, and yield comes out higher than Poisson predicts. That is the negative-binomial model engineers use: Y = (1 + D·A/α)^−α.',
     prompt: 'Make the <b>die</b> bigger and watch the yield fall. Then switch <b>clustering</b> off.',
-    cam: [[0, 70, 130], [0, 14, 0]],
+    cam: innerWidth < 700 ? [[0, 63, 78], [0, 5, 1]] : [[0, 60, 74], [-3, 5, 1]],
   },
   {
     short: 'Excursion', chapter: CH,
     title: 'A tool goes bad. When does anyone notice?',
     sub: 'The inspector counts defects on each wafer it scans. Healthy wafers already scatter around a mean, so the fab sets a control limit. A low limit catches a bad tool sooner but raises false alarms, which put good lots on hold. KLA describes this as the job of its inspection tools in production: tool, process and line monitoring, to detect, resolve and monitor critical yield excursions.',
     prompt: 'Make the <b>excursion</b> smaller, then move the <b>control limit</b>. Count the wafers before the first red point.',
-    cam: [[-90, 70, 130], [-10, 12, 0]],
+    cam: far([ETCH_X + 18, 36, 122], [ETCH_X, 10, 8]),
   },
   {
     short: 'Sampling', chapter: CH,
     title: 'Every lot the bad tool touches is at risk',
     sub: 'Inspecting every wafer would need many more inspectors, so fabs sample: some lots, a few wafers each. Until a sampled wafer trips the limit and the review confirms it, the bad tool keeps processing lots.',
     prompt: 'Lower the <b>share of lots sampled</b> and watch the red run grow. Then scan more <b>wafers per lot</b>.',
-    cam: [[80, 74, 140], [10, 14, 0]],
+    cam: far([26, 62, 142], [-2, 13, 4]),
   },
   {
     short: 'Cost', chapter: CH,
     title: 'Sampling is a bet on how often things break',
     sub: 'More inspection costs scan time and false alarms every day. Less inspection costs a pile of scrapped wafers when an excursion does happen. The best plan depends on how often this step goes bad and on what a wafer is worth by then.',
-    prompt: 'Raise the <b>excursions per month</b> or the <b>wafer value</b> and watch the cheapest point (green ring) move.',
-    cam: [[10, 90, 150], [4, 14, 0]],
+    prompt: 'Raise the <b>excursions per month</b> or the <b>wafer value</b> and watch the cheapest point move.',
+    cam: far([-30, 50, 84], [0, 4, 0]),
   },
 ];
 const story = createStory(steps, {
   flyTo: V.flyTo,
   onChange: (i) => {
-    const show = [['etch', 'insp', 'rail'], ['etch', 'insp'], ['rail', 'insp'], ['console', 'etch', 'insp']][i];
+    const show = [['map'], ['etch', 'limit', 'start'], ['rail', 'insp', 'etch', 'lots'], ['best', 'cur', 'axF', 'axW']][i];
+    S.show(i); shown = 0;
     Object.entries(S.L).forEach(([k, l]) => { l.element.style.opacity = show.includes(k) ? 1 : 0; });
     step = i;
     changed();
   },
 });
-let step = 0;
+let step = 0, shown = 0;
 
 function bindSeg(name) {
   const seg = document.querySelector(`[data-seg="${name}"]`);
@@ -66,13 +69,13 @@ function bindSeg(name) {
   sync();
 }
 ['cluster', 'w'].forEach(bindSeg);
-const F_IDX = [0.04, 0.05, 0.08, 0.1, 0.125, 0.167, 0.25, 0.333, 0.5, 1];
+$('f').max = F_STEPS.length - 1;
 for (const id of ['d0', 'area', 'k', 'shift', 'exc', 'wafer']) {
   $(id).value = state[id];
   $(id).addEventListener('input', (e) => { state[id] = +e.target.value; changed(); });
 }
-$('f').value = F_IDX.indexOf(state.f);
-$('f').addEventListener('input', (e) => { state.f = F_IDX[+e.target.value]; changed(); });
+$('f').value = F_STEPS.indexOf(state.f);
+$('f').addEventListener('input', (e) => { state.f = F_STEPS[+e.target.value]; changed(); });
 
 const usd = (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : `$${Math.round(v / 1e3)}k`);
 const pct = (x) => `${(x * 100).toFixed(x < 0.1 ? 1 : 0)} %`;
@@ -85,7 +88,8 @@ function changed() {
   const pts = defectMap({ d0: state.d0, alpha });
   const counted = drawWafer($('wmap'), { areaMm2: state.area, pts });
   set('v-d0', `${state.d0.toFixed(2)} per cm²`);
-  set('v-area', `${state.area} mm² (${Math.sqrt(state.area).toFixed(1)} mm square)`);
+  set('v-area', `${state.area} mm²`);
+  S.setWafer(counted.dies, Math.sqrt(state.area), pts);
   set('r-dpw', ym.dpw.toLocaleString('en-US'));
   set('r-y', pct(ym.Y), ym.Y < 0.6 ? 'bad' : 'good');
   set('r-wy', `${counted.total - counted.dead} of ${counted.total} good`);
@@ -93,16 +97,18 @@ function changed() {
 
   cl = controlLimit({ k: state.k, shift: state.shift });
   const series = chartSeries({ shift: state.shift });
+  S.setChart(series, cl.ucl, 36);
   const after = drawControl($('ctl'), { series, ucl: cl.ucl, mean: BASE_MEAN, start: 36 });
   set('v-k', `mean + ${state.k.toFixed(1)} σ`);
   set('v-shift', `× ${state.shift.toFixed(2)} defects`);
   set('r-fa', `1/${Math.round(cl.arl0).toLocaleString('en-US')}`, cl.arl0 < 100 ? 'bad' : 'good');
-  set('r-arl', cl.arl1 > 999 ? 'practically never' : cl.arl1.toFixed(1), cl.arl1 > 10 ? 'bad' : 'good');
+  set('r-arl', cl.arl1 > 999 ? 'over 999' : cl.arl1.toFixed(1), cl.arl1 > 10 ? 'bad' : 'good');
   set('r-this', after ? `wafer ${after}` : 'missed', after ? '' : 'bad');
 
   sm = sampling({ f: state.f, w: state.w, k: state.k, shift: state.shift });
   drawLots($('lots'), { f: state.f, perLot: state.w, s: sm });
-  set('v-f', `${pct(state.f)} (1 lot in ${Math.round(1 / state.f)})`);
+  set('v-f', pct(state.f));
+  S.setLots(sm.wafersAtRisk / WAFERS_PER_LOT);
   set('r-time', hrs(sm.hours), sm.hours > 24 ? 'bad' : 'good');
   set('r-risk', Math.round(sm.wafersAtRisk).toLocaleString('en-US'), sm.wafersAtRisk > 600 ? 'bad' : '');
   set('r-load', `${sm.toolHoursPerDay.toFixed(1)} h/day`);
@@ -117,27 +123,14 @@ function changed() {
   set('r-insp', usd(co.inspect + co.alarms));
   set('r-loss', usd(co.loss));
   set('r-total', usd(co.total));
-  set('r-best', `${pct(best.f)} × ${best.w} wfr`);
+  set('r-best', `${pct(best.f)} × ${best.w}`);
 
-  drawScreen();
-}
-
-function drawScreen() {
-  const g = screenCanvas.getContext('2d');
-  g.fillStyle = '#060a12'; g.fillRect(0, 0, 640, 400);
-  g.fillStyle = '#5fd3ff'; g.font = '600 24px "IBM Plex Mono", monospace';
-  g.fillText('LINE MONITOR · ETCH STEP', 24, 44);
-  const m = document.createElement('canvas');
-  drawControl(m, { series: chartSeries({ shift: state.shift }), ucl: cl.ucl, mean: BASE_MEAN, start: 36, w: 360, h: 220 });
-  g.drawImage(m, 16, 80, 360, 220);
-  g.font = '500 20px "IBM Plex Mono", monospace';
-  [['SAMPLED', pct(state.f)], ['WFR/LOT', String(state.w)], ['ALARM IN', hrs(sm.hours)], ['AT RISK', `${Math.round(sm.wafersAtRisk)} wfr`]]
-    .forEach(([k, v], i) => { g.fillStyle = '#8b94a3'; g.fillText(k, 400, 100 + i * 66); g.fillStyle = '#e8ebf0'; g.fillText(v, 400, 126 + i * 66); });
-  S.screenTex.needsUpdate = true;
+  const grid = F_STEPS.map((f) => W_STEPS.map((w) => monthlyCost({ ...o, f, w }).total));
+  S.setCost(grid, [F_STEPS.indexOf(state.f), W_STEPS.indexOf(state.w)], [F_STEPS.indexOf(best.f), W_STEPS.indexOf(best.w)]);
 }
 
 // ---------- animation: lots ride the rail, stop at the etch tool, sampled ones drop into the inspector ----------
-const C = 24, red = new THREE.Color(0xff6b8a), white = new THREE.Color(0xd9dee5), grey = new THREE.Color(0x9aa3b4);
+const C = 24, red = new THREE.Color(0xd03a55), white = new THREE.Color(0x8d98a6), grey = new THREE.Color(0x808a9a);
 const hash = (n) => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
 const lerp = (a, b, t) => a + (b - a) * Math.min(1, Math.max(0, t));
 let clock = 0;
@@ -162,8 +155,8 @@ function placeFoup(i, t) {
   else x = lerp(INSP_X, 70, (p - 17) / 5);
   const f = S.foups[i];
   f.g.position.set(x, y, z);
-  f.g.visible = p < 22;
-  f.shell.color.copy(bad ? red : white);
+  f.g.visible = p < 22 && (step === 1 || step === 2);
+  f.shell.color.copy(bad ? red : white); f.shell.emissive.set(bad ? 0x5a1020 : 0x000000);
   return { insp, bad, atEtch: p > 3 && p < 7 };
 }
 function frame(now) {
@@ -173,8 +166,10 @@ function frame(now) {
   let alarm = false, busy = false;
   for (let i = 0; i < 6; i++) { const s = placeFoup(i, clock); if (s.insp && s.bad) alarm = true; if (s.atEtch) busy = true; }
   const excursion = step >= 1 && state.shift > 1.25;
-  for (const m of S.chamberMats) { m.color.copy(excursion ? red : grey); m.emissive?.set(excursion ? 0x401018 : 0x000000); }
+  for (const m of S.chamberMats) { m.color.copy(excursion ? red : grey); m.emissive.set(0xd01838).multiplyScalar(excursion ? 0.35 + 0.2 * Math.sin(clock * 3) : 0); }
   for (const m of S.lampMats) m.emissive.set(alarm ? 0xff6b8a : 0x7cf29a);
+  if (step === 0) S.map.rotation.y = Math.sin(clock * 0.2) * 0.12;
+  if (step === 1) { shown = shown > 75 ? 0 : shown + dt * 12; S.growChart(shown); }       // then a pause, then again
   V.update(dt);
   requestAnimationFrame(frame);
 }
