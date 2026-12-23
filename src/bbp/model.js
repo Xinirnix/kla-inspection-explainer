@@ -72,10 +72,12 @@ function reflectance({ layer, lambda, pitch, defect, size }, seed) {
         cov += Math.max(0, Math.min(x1, r) - Math.max(x0, l)) / S_NM;
       }
       let v = rs + (rl - rs) * Math.min(1, cov);
+      // share of this 10 nm sample the defect covers along y, so its size works in 1 nm steps
+      const fy = Math.max(0, Math.min(1, (size / 2 - Math.abs(y - c0)) / S_NM + 0.5));
       if (defect && size > 0) {
         const xc = x0 + S_NM / 2;
-        if (defect === 'bridge' && xc > lineR - 1 && xc < lineL + pitch + 1 && Math.abs(y - c0) < size / 2) v = rl;
-        if (defect === 'break' && xc > lineL - 2 && xc < lineR + 2 && Math.abs(y - c0) < size / 2) v = rs;
+        if (defect === 'bridge' && xc > lineR - 1 && xc < lineL + pitch + 1) v += (rl - v) * fy;
+        if (defect === 'break' && xc > lineL - 2 && xc < lineR + 2) v += (rs - v) * fy;
         if (defect === 'particle' && Math.hypot(xc - (lineR + cd / 2), y - c0) < size / 2) v = 0.02;
       }
       R[j * N + i] = v;

@@ -3,5 +3,6 @@ export default {
   summary: 'All the tools on one chart, computed live from the other pages’ models: area covered per hour against the smallest defect caught. Set what you must find and how fast, and see which tool fits.',
   tags: ['Comparison', 'All tools'],
   thumb: 'thumbs/compare.jpg',
-  order: 90,
+  order: 40,
+  group: 'ref',
 };

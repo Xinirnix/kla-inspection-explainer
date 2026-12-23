@@ -48,7 +48,7 @@ const steps = [
   {
     short: 'Speed', chapter: CH,
     title: 'Electrons are slow',
-    sub: 'Every pixel needs enough electrons, one after another. Even with Yellowstone scanning, which keeps the stage moving instead of stopping for each field, e-beam covers square millimetres per hour where optics covers whole wafers. So e-beam goes where optical inspection or design data point it: hotspots.',
+    sub: 'Every pixel needs enough electrons, one after another. Even with Yellowstone scanning, modelled here as a stage that keeps moving instead of stopping for each field [assumed], e-beam covers square millimetres per hour where optics covers whole wafers. So e-beam goes where optical inspection or design data point it: hotspots.',
     prompt: 'Make the <b>pixel</b> bigger or the <b>pixel rate</b> faster and watch the defect fade; switch <b>Yellowstone</b> and <b>Simul-6</b> off to see what they save.',
     cam: [[22, 26, 38], [0, 10.5, 0]],
   },

@@ -53,12 +53,12 @@ export function runout({ bowTopUm, bowBotUm, tsUm = T_SI_UM, feedForward = false
 }
 
 // ---------------- 2. overlay through silicon (irArcher) ----------------
-const SI_ALPHA = [[900, 306], [950, 157], [1000, 64], [1050, 16.3], [1100, 3.5], [1150, 0.32], [1200, 0.022], [1250, 0.002], [1700, 0.0005]];
+const SI_ALPHA = [[900, 306], [950, 157], [1000, 64], [1050, 16.3], [1100, 3.5], [1150, 0.68], [1200, 0.022], [1250, 0.001], [1300, 4.5e-5], [1700, 1e-7]];
 export function alphaSi(l, dop = 1e15) {
   let a;
   if (l <= SI_ALPHA[0][0]) a = SI_ALPHA[0][1] * Math.exp((900 - l) / 120);
   else { const k = SI_ALPHA.findIndex(([x]) => x >= l); const [l0, a0] = SI_ALPHA[k - 1], [l1, a1] = SI_ALPHA[k]; const t = (l - l0) / (l1 - l0); a = Math.exp(Math.log(a0) * (1 - t) + Math.log(a1) * t); }
-  return a + 1e-18 * dop * (l / 1000) ** 2;
+  return a + 2.6e-18 * dop * (l / 1000) ** 2;
 }
 export const NA_IR = 0.5;
 /** Precision of a target edge seen through tSi µm of silicon at λ: blur ∝ λ/NA, signal ∝ transmission. */
@@ -79,11 +79,12 @@ export function bestIr(o) {
 // ---------------- 3. voids ----------------
 /**
  * A particle of height h trapped between bonding wafers props them apart over radius R
- * (Tong & Gösele): R = [2 E' t³ / (3 γ)]^(1/4) · h^(1/2), for h much smaller than t.
+ * (after Tong & Gösele). Each wafer bends over half the height: R = [E' t³ / (3 W)]^(1/4) · h^(1/2),
+ * with W the bond strength (energy per bonded area, twice the surface energy), for h much smaller than t.
  */
 export function voidRadiusMm({ hUm, gamma, tUm = T_SI_UM }) {
   const t = tUm * 1e-6, h = hUm * 1e-6;
-  return Math.pow((2 * E_PRIME * t ** 3) / (3 * gamma), 0.25) * Math.sqrt(h) * 1e3;
+  return Math.pow((E_PRIME * t ** 3) / (3 * gamma), 0.25) * Math.sqrt(h) * 1e3;
 }
 export function voidImpact({ hUm, gamma, dieMm = 10, pwgNoiseNm = 5, pwgPixelMm = 0.2 }) {
   const r = voidRadiusMm({ hUm, gamma });

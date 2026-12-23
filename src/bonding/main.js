@@ -35,7 +35,7 @@ const steps = [
   {
     short: 'Shape', chapter: CH,
     title: 'Bowed wafers stretch when they are pressed flat',
-    sub: 'Films on each wafer pull it into a bowl or a dome (Stoney’s equation). When two bowed wafers are pressed flat and bonded, one surface stretches and the other shrinks, and the pads drift apart toward the edge. KLA’s PWG5 with XT option measures incoming wafer shape before bonding, so the bonder or the process can compensate.',
+    sub: 'Films on each wafer pull it into a bowl or a dome (Stoney’s equation). When two bowed wafers are pressed flat and bonded, each bonding face stretches or shrinks with its own bow. If the two bows differ, the pads drift apart toward the edge. KLA’s PWG5 with XT option measures incoming wafer shape before bonding, so the bonder or the process can compensate.',
     prompt: 'Change the <b>film stress</b> on each wafer. Then switch on <b>feed-forward</b>, where the PWG shape data goes to the bonder. The arrows show the run-out it leaves.',
     cam: [[X.bonder + 18, 29, 84], [X.bonder - 1, 15, 0]],
   },

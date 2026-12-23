@@ -54,7 +54,8 @@ const PCC_GAIN = 0.02;                              // phase-channel efficiency 
 export function rayleighSigma(d, K = K_PSL) {
   const k = (2 * Math.PI) / LAMBDA;
   const a = d / 2;
-  return (8 * Math.PI / 3) * k ** 4 * a ** 6 * K * K;
+  // Rayleigh holds for d much smaller than λ; larger spheres level off near twice their shadow [assumed cap]
+  return Math.min((8 * Math.PI / 3) * k ** 4 * a ** 6 * K * K, 2 * Math.PI * a * a);
 }
 
 /** Smallest scan time the sensor can keep up with for this pixel size. */

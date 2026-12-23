@@ -4,4 +4,5 @@ export default {
   tags: ['Yield', 'Sampling', 'SPC'],
   thumb: 'thumbs/yield.jpg',
   order: 2,
+  group: 'start',
 };

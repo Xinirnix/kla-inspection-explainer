@@ -36,7 +36,7 @@ body::before {
 
 .prompt {
   position: fixed; left: 20px; right: 340px; margin: 0 auto; width: fit-content; bottom: calc(var(--controls-h, 120px) + 12px); z-index: 3;
-  max-width: 720px; text-wrap: balance; padding: 9px 16px; text-align: center;
+  max-width: 720px; text-wrap: pretty; padding: 9px 16px; text-align: center;
   font-size: 14.5px; line-height: 1.45; color: #f1f4f8; background: rgba(6, 9, 16, 0.86);
   border: 1px solid var(--line); border-radius: 8px; backdrop-filter: blur(6px);
   transition: opacity 0.3s;

@@ -54,7 +54,7 @@ const steps = [
   {
     short: 'SWIR', chapter: CH,
     title: 'Silicon is glass for short-wave infrared',
-    sub: 'Dicing can leave hairline cracks in the sidewall, too fine for an electrical test. Silicon absorbs visible and near-IR light within microns, but beyond its 1.1 µm band edge the light goes straight through. KLA’s SWIR module uses that to look through the die and see the crack edge to edge.',
+    sub: 'Dicing can leave hairline cracks in the sidewall, too fine for an electrical test. Silicon absorbs visible light within microns and most near-IR within tens to hundreds of microns, but beyond its 1.1 µm band edge the light goes straight through. KLA’s SWIR module uses that to look through the die and see the crack edge to edge.',
     prompt: 'Slide the <b>wavelength</b> down to near-IR and the crack disappears. Try a <b>silicon camera</b>, a thicker <b>path</b> or <b>heavy doping</b>.',
     cam: cam([[X.swir + 1.85, HOLD_Y + 0.62, 1.95], [X.swir, HOLD_Y + 0.02, 0]], [[X.swir + 1.3, HOLD_Y + 0.42, 1.4], [X.swir, HOLD_Y, 0]]),
     mode: 'swir',

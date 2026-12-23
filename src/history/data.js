@@ -59,7 +59,7 @@ export const EVENTS = [
   { y: 2006, kind: 'acq', t: 'ADE Corporation', d: 'ADE Corporation.', src: [[WIKI, 'Wikipedia']] },
   { y: 2007, kind: 'acq', t: 'Therma-Wave, SensArray, OnWafer', d: 'Therma-Wave (reported at about $75 million), SensArray and OnWafer Technologies.', src: [[WIKI, 'Wikipedia']] },
   { y: 2008, kind: 'acq', big: true, s: 'ICOS', t: 'ICOS Vision Systems, Vistec MIE', d: 'ICOS (Belgium) brings inspection of packaged chips and components: the ICOS line on this site. Also the MIE business unit of Vistec Semiconductor Systems.', src: [[WIKI, 'Wikipedia']] },
-  { y: 2008, kind: 'corp', t: 'Option backdating settlement', d: 'KLA-Tencor pays $65 million to settle SEC allegations over backdated stock options.', src: [[WIKI, 'Wikipedia']] },
+  { y: 2008, kind: 'corp', t: 'Option backdating settlement', d: 'KLA-Tencor agrees to pay $65 million to settle a shareholder class action over backdated stock options. A separate SEC case was settled without a monetary penalty.', src: [['https://www.sec.gov/Archives/edgar/data/0000319201/000119312508169062/d10k.htm', 'FY2008 Form 10-K']] },
   { y: 2010, kind: 'acq', t: 'Ambios Technology', d: 'Ambios Technology, Inc.', src: [[WIKI, 'Wikipedia']] },
   { y: 2014, kind: 'acq', t: 'Luminescent Technologies', d: 'Luminescent Technologies, Inc.', src: [[WIKI, 'Wikipedia']] },
   { y: 2015, kind: 'merger', big: true, at: 2015.81, s: 'Lam deal', t: 'Lam Research agrees to buy KLA-Tencor', d: 'A deal valued at $10.6 billion would have joined the largest etch and deposition supplier with the largest process-control supplier.', src: [[FORTUNE, 'Fortune']] },

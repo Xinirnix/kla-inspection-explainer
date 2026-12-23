@@ -78,7 +78,7 @@ const steps = [
     title: 'Pick finished chips from the tray',
     sub: 'The last check before a chip ships. KLA\'s ICOS™ T3/T7 inspects packaged ICs fully automatically: BGA, CSP, QFN, QFP, LGA and more. A pick head lifts parts out of JEDEC trays and carries them past every camera; KLA\'s fastest handling option moves up to four rows per cycle.',
     prompt: 'Change <b>rows per cycle</b> and watch <b>units per hour</b>: four parts share every move and every 3D sweep.',
-    cam: cam([[-12, 58, 98], [-17, 12, 0]], [[-22, 52, 86], [-26, 10, 0]]),
+    cam: cam([[-20, 58, 98], [-25, 17, 0]], [[-22, 52, 86], [-26, 10, 0]]),
     enter: () => setMode('full'),
   },
   {
@@ -92,7 +92,7 @@ const steps = [
   {
     short: '2D + sides', chapter: 'Packaged chips · ICOS T3/T7',
     title: 'Look at every face',
-    sub: 'SPECTRUM+ images the top and bottom in high-resolution colour; ring lights switch between bright-field (flat colour changes) and dark-field (relief that scatters light). The 5S module checks the four sides through mirrors, and xCrack+ is KLA\'s microcrack detection.',
+    sub: 'SPECTRUM+ images the top and bottom in high-resolution colour; ring lights switch between bright-field (flat colour changes) and dark-field (relief that scatters light). The 5S module checks the four sides, here through mirrors [assumed], and xCrack+ is KLA\'s microcrack detection.',
     prompt: 'Pick a <b>defect</b>, then switch <b>illumination</b>, <b>colour</b> and <b>pixel size</b> until it is caught.',
     cam: [[X.s2d + 3.4, 6.7, 11], [X.s2d + 1.7, 8.2, 0]],
     enter: () => setMode('faces'),

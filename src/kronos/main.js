@@ -51,7 +51,7 @@ const steps = [
   },
   {
     short: 'RDL', chapter: CH,
-    title: 'Find a 150 nm short between copper lines',
+    title: 'Find a 150 nm defect between copper lines',
     sub: 'RDL copper lines are now a micron or two wide. A defect as wide as the space shorts two lines: a killer. Smaller ones narrow the gap and threaten reliability. KLA says Kronos inspects down to 150 nm, but only with small pixels and sharp focus.',
     prompt: 'Shrink the <b>line/space</b> and the <b>defect</b>; then go back and blur it with a bigger <b>pixel</b>.',
     cam: cam([[5, 17, 19], [0, 9.6, 0]], [[4, 15.5, 16], [0, 9.2, 0]]),

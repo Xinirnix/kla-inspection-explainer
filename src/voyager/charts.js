@@ -48,7 +48,7 @@ export function drawPupil(canvas, { res, filter, w = 272, raw = false, labels = 
   if (!labels) return;
   g.font = MONO; g.fillStyle = MUTED;
   g.fillText('pupil: every direction leaving the spot', 6, 13);
-  g.fillStyle = '#5fd3ff'; g.fillText(`collected (NA ${NA_COLLECT})`, cx - 46, cy + rNA + 12);
+  g.fillStyle = '#5fd3ff'; g.textAlign = 'center'; g.fillText(`collected (NA ${NA_COLLECT})`, cx, cy + rNA - 8); g.textAlign = 'left';
   g.fillStyle = '#c9b6ff'; g.fillText('● pattern orders', 6, h - 20);
   g.fillStyle = '#6dffb0'; g.fillText('▒ defect scatter', 6, h - 7);
   if (filter) { g.fillStyle = '#ff6b8a'; g.fillText('○ mask', w - 52, h - 7); }
@@ -101,6 +101,6 @@ export function drawBins(canvas, { dprime, cut, w = 272, h = 130 }) {
   curve(dprime, 'rgba(255,179,92,0.45)', '#6dffb0', -1);    // DOI lost (left of the cut)
   g.strokeStyle = '#fff'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(X(cut), 4); g.lineTo(X(cut), h - 18); g.stroke();
   g.font = MONO;
-  g.fillStyle = '#ff6b8a'; g.fillText('pattern nuisance', X(0) - 40, h - 5);
-  g.fillStyle = '#6dffb0'; g.fillText('real defects', Math.min(w - 76, X(dprime) - 30), h - 5);
+  g.fillStyle = '#ff6b8a'; g.fillText('pattern nuisance', Math.max(2, X(0) - 62), h - 5);
+  g.fillStyle = '#6dffb0'; g.fillText('real defects', Math.max(X(0) + 48, Math.min(w - 76, X(dprime) - 30)), h - 5);
 }
